@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan o'tish | N&S Studio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="bg-dark text-white">
+    <div id="ns-navbar-root"></div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5 glass-card">
+                <h2 class="neon-text text-center mb-2" data-i18n="regTitle">Ro'yxatdan o'tish</h2>
+                <p class="text-secondary text-center small mb-4" data-i18n="regSubtitle">N&S Studio</p>
+                <form id="regPageForm">
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <input type="text" id="pf" class="form-control bg-dark text-white border-secondary" data-i18n-placeholder="regPhFirst" placeholder="Ism" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" id="pl" class="form-control bg-dark text-white border-secondary" data-i18n-placeholder="regPhLast" placeholder="Familiya" required>
+                        </div>
+                    </div>
+                    <input type="tel" id="pp" class="form-control bg-dark text-white border-secondary mb-2" data-i18n-placeholder="regPhPhone" placeholder="+998 ..." required>
+                    <input type="text" id="pa" class="form-control bg-dark text-white border-secondary mb-2" data-i18n-placeholder="regPhAddr" placeholder="Manzil" required>
+                    <input type="email" id="pe" class="form-control bg-dark text-white border-secondary mb-3" data-i18n-placeholder="regPhEmail" placeholder="Email" required>
+                    <button type="submit" class="btn btn-neon w-100" data-i18n="regPageSave">Saqlash</button>
+                </form>
+                <div class="text-center mt-3"><a href="/" class="text-secondary small" data-i18n="regPageBack">Asosiy sahifa</a></div>
+                <p id="regMsg" class="small text-center mt-3 text-info"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="ns-footer-root"></div>
+    <script src="/static/ns-site.js"></script>
+    <script>
+        document.getElementById('regPageForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var dict = window.NsGetDict ? window.NsGetDict() : {};
+            var msg = document.getElementById('regMsg');
+            msg.textContent = '';
+            var userData = {
+                firstName: document.getElementById('pf').value.trim(),
+                lastName: document.getElementById('pl').value.trim(),
+                phone: document.getElementById('pp').value.trim(),
+                address: document.getElementById('pa').value.trim(),
+                email: document.getElementById('pe').value.trim()
+            };
+            try {
+                var res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                if (res.ok) {
+                    localStorage.setItem('ns_user', JSON.stringify(userData));
+                    msg.textContent = dict.regPageOk || "Muvaffaqiyatli saqlandi!";
+                    setTimeout(function () { window.location.href = '/'; }, 900);
+                } else {
+                    msg.textContent = dict.regPageErr || "Xatolik. Qayta urinib ko'ring.";
+                }
+            } catch (err) {
+                msg.textContent = dict.regPageNetErr || "Server bilan aloqa yo'q.";
+            }
+        });
+    </script>
+</body>
+</html>

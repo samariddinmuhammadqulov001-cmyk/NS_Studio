@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N&S Studio | Pro Logo Constructor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@400;700&family=Playfair+Display:wght@400;700&family=Pacifico&family=Raleway:wght@400;700&family=Oswald:wght@400;700&family=Dancing+Script:wght@700&family=Bebas+Neue&family=Righteous&family=Audiowide&family=Exo+2:wght@400;700&family=Cinzel:wght@400;700&family=Lobster&family=Russo+One&family=Permanent+Marker&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --neon: #00f2ff; --bg: #0d0d11; --panel: #16161f; --tabs: #111116; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; overflow-x: hidden; }
+
+        .navbar { background: rgba(17,17,22,0.95); padding: 15px 5%; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .logo-container { display: flex; align-items: center; gap: 10px; }
+        .logo-img { height: 40px; }
+        .logo-text { font-family: 'Orbitron', sans-serif; font-weight: bold; color: white; font-size: 20px; }
+        .nav-links { display: flex; align-items: center; gap: 5px; }
+        .nav-links a { color: #ccc; text-decoration: none; padding: 8px 15px; font-size: 14px; position: relative; transition: 0.3s; }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px; background: var(--neon); box-shadow: 0 0 10px var(--neon); transition: 0.4s ease; transform: translateX(-50%); }
+        .nav-links a:hover::after { width: 80%; }
+        .nav-links a:hover { color: var(--neon); }
+
+        .constructor-wrapper { display: flex; height: 85vh; background: #08080c; position: relative; }
+
+        .left-tools { width: 80px; background: var(--tabs); border-right: 1px solid #222; display: flex; flex-direction: column; align-items: center; padding: 20px 0; gap: 20px; z-index: 100; }
+        .tool-icon { color: #888; font-size: 22px; cursor: pointer; transition: 0.3s; padding: 15px; border-radius: 12px; }
+        .tool-icon:hover { color: var(--neon); background: rgba(0,242,255,0.1); }
+
+        .library-panel { position: absolute; left: 80px; top: 0; width: 300px; height: 100%; background: var(--panel); border-right: 1px solid #333; transform: translateX(-105%); transition: 0.4s cubic-bezier(0.4,0,0.2,1); z-index: 90; padding: 20px; overflow-y: auto; }
+        .library-panel.active { transform: translateX(0); }
+        .icon-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+        .icon-item { padding: 10px; background: #22222b; border: 1px solid #333; border-radius: 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .icon-item:hover { border-color: var(--neon); color: var(--neon); transform: scale(1.1); }
+
+        .canvas-area { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background-image: radial-gradient(#222 1px, transparent 1px); background-size: 30px 30px; }
+        #logoStage { width: 600px; height: 600px; background: white; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.5); border-radius: 4px; overflow: visible; }
+
+        /* RIGHT PANEL */
+        .right-panel { width: 320px; background: var(--panel); border-left: 1px solid #222; display: flex; flex-direction: column; z-index: 100; overflow-y: auto; }
+        .acc-section { border-bottom: 1px solid #2a2a35; }
+        .acc-header { display: flex; justify-content: space-between; align-items: center; padding: 13px 18px; cursor: pointer; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--neon); letter-spacing: 0.8px; border-left: 3px solid var(--neon); background: #1a1a24; user-select: none; transition: background 0.2s; }
+        .acc-header:hover { background: #202030; }
+        .acc-header .arr { font-size: 10px; transition: transform 0.3s; color: #555; }
+        .acc-header.open .arr { transform: rotate(180deg); color: var(--neon); }
+        .acc-body { display: none; padding: 15px 18px; background: var(--panel); }
+        .acc-body.open { display: block; }
+
+        .ctrl-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .ctrl-label { font-size: 11px; color: #888; min-width: 70px; }
+        .ctrl-val { font-size: 11px; color: var(--neon); min-width: 32px; text-align: right; }
+        .range-slider { flex: 1; accent-color: var(--neon); }
+        .input-dark { width: 100%; background: #22222b; border: 1px solid #333; color: white; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; box-sizing: border-box; }
+        .input-dark:focus { outline: none; border-color: var(--neon); }
+        .color-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+        .btn-action { width: 100%; background: var(--neon); color: black; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 8px; transition: 0.3s; font-size: 13px; }
+        .btn-action:hover { box-shadow: 0 0 15px rgba(0,242,255,0.4); }
+        .btn-danger { background: #ff4d4d !important; color: white !important; }
+        .btn-warn { background: #ffc107 !important; color: black !important; }
+        .btn-gray { background: #2a2a35 !important; color: #ccc !important; }
+        .btn-purple { background: #9c27b0 !important; color: white !important; }
+        .btn-green { background: #4caf50 !important; color: white !important; }
+
+        .bg-colors { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; margin-bottom: 12px; }
+        .bg-swatch { height: 26px; border-radius: 6px; cursor: pointer; border: 1px solid #333; transition: 0.2s; }
+        .bg-swatch:hover { transform: scale(1.15); border-color: var(--neon); }
+
+        /* ===== LOGO ELEMENT — resize nuqtalari bilan ===== */
+        .logo-el {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            min-height: 40px;
+            box-sizing: border-box;
+        }
+        .logo-el i     { font-size: 80px; color: #333; display: block; line-height: 1; }
+        .logo-el span  { font-size: 40px; color: #333; font-weight: bold; white-space: nowrap; display: block; }
+        .logo-el img   { width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
+
+        /* O'chirish tugmasi */
+        .el-delete {
+            display: none;
+            position: absolute;
+            top: -12px; right: -12px;
+            width: 22px; height: 22px;
+            background: #ff4d4d;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .logo-el.selected .el-delete { display: flex; }
+
+        /* 8 ta resize nuqtasi */
+        .rz {
+            display: none;
+            position: absolute;
+            width: 10px; height: 10px;
+            background: white;
+            border: 2px solid var(--neon);
+            border-radius: 50%;
+            z-index: 998;
+            box-shadow: 0 0 4px rgba(0,242,255,0.6);
+        }
+        .logo-el.selected .rz { display: block; }
+        .rz-tl { top:-5px; left:-5px; cursor:nw-resize; }
+        .rz-tm { top:-5px; left:calc(50% - 5px); cursor:n-resize; }
+        .rz-tr { top:-5px; right:-5px; cursor:ne-resize; }
+        .rz-ml { top:calc(50% - 5px); left:-5px; cursor:w-resize; }
+        .rz-mr { top:calc(50% - 5px); right:-5px; cursor:e-resize; }
+        .rz-bl { bottom:-5px; left:-5px; cursor:sw-resize; }
+        .rz-bm { bottom:-5px; left:calc(50% - 5px); cursor:s-resize; }
+        .rz-br { bottom:-5px; right:-5px; cursor:se-resize; }
+
+        /* Tanlanganda outline */
+        .logo-el.selected { outline: 1.5px dashed var(--neon); outline-offset: 6px; }
+
+        /* MOCKUP */
+        .mockup-btn { position: absolute; bottom: 20px; left: 20px; background: var(--neon); color: black; border: none; padding: 10px 16px; border-radius: 10px; font-weight: bold; font-size: 13px; cursor: pointer; z-index: 200; transition: 0.3s; }
+        .mockup-btn:hover { box-shadow: 0 0 15px rgba(0,242,255,0.5); }
+        .mockup-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 3000; align-items: center; justify-content: center; }
+        .mockup-overlay.open { display: flex; }
+        .mockup-box { background: #16161f; border: 1px solid #2a2a35; border-radius: 20px; padding: 30px; width: 900px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+        .mockup-title { color: var(--neon); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .mockup-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .mockup-tab { padding: 8px 16px; background: #22222b; border: 1px solid #333; border-radius: 20px; cursor: pointer; font-size: 12px; color: #aaa; transition: 0.2s; }
+        .mockup-tab.active { background: var(--neon); color: black; border-color: var(--neon); font-weight: bold; }
+        .mockup-scene { display: none; justify-content: center; align-items: center; min-height: 300px; }
+        .mockup-scene.active { display: flex; }
+        .mockup-scene svg { max-width: 100%; }
+        .mockup-close { float: right; background: #ff4d4d; border: none; color: white; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: bold; }
+
+        /* LAYERS */
+        .layers-list { max-height: 200px; overflow-y: auto; }
+        .layer-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #22222b; border: 1px solid #2a2a35; border-radius: 8px; margin-bottom: 6px; cursor: pointer; transition: 0.2s; font-size: 12px; }
+        .layer-item:hover { border-color: #444; }
+        .layer-item.layer-active { border-color: var(--neon); background: #1a2a2a; }
+        .layer-icon { width: 22px; height: 22px; background: #333; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+        .layer-name { flex: 1; color: #ccc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .layer-vis { background: none; border: none; color: #666; cursor: pointer; padding: 2px 5px; font-size: 12px; }
+        .layer-vis:hover { color: var(--neon); }
+        .layer-btns { display: flex; gap: 4px; }
+        .layer-btn { background: #333; border: none; color: #aaa; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+        .layer-btn:hover { background: var(--neon); color: black; }
+
+        /* GRADIENT */
+        .grad-type-btns { display: flex; gap: 6px; margin-bottom: 12px; }
+        .grad-type-btn { flex: 1; padding: 8px; background: #22222b; border: 1px solid #333; border-radius: 8px; color: #aaa; font-size: 12px; cursor: pointer; text-align: center; transition: 0.2s; }
+        .grad-type-btn.active { border-color: var(--neon); color: var(--neon); background: #1a2a2a; }
+        .grad-preview { width: 100%; height: 40px; border-radius: 8px; margin-bottom: 12px; border: 1px solid #333; }
+
+        /* FONT GRID */
+        .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 12px; }
+        .font-card { padding: 10px; background: #22222b; border: 1px solid #333; border-radius: 8px; cursor: pointer; transition: 0.2s; text-align: center; }
+        .font-card:hover { border-color: var(--neon); }
+        .font-card.font-selected { border-color: var(--neon); background: #1a2a2a; }
+        .font-preview { font-size: 18px; color: white; line-height: 1.2; }
+        .font-name { font-size: 9px; color: #666; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* RASM TAHRIRI bo'limi */
+        .img-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .img-filter-btn { padding: 8px; background: #22222b; border: 1px solid #333; border-radius: 8px; color: #ccc; font-size: 11px; cursor: pointer; text-align: center; transition: 0.2s; }
+        .img-filter-btn:hover { border-color: var(--neon); color: var(--neon); }
+        .img-filter-btn.active { border-color: var(--neon); background: #1a2a2a; color: var(--neon); }
+
+        .footer-section {
+            background: #050507;
+            padding: 10px 0 20px;
+            border-top: 1px solid rgba(0, 242, 255, 0.1);
+            margin-top: 10px;
+        }
+
+        .footer-logo { font-family: 'Orbitron', sans-serif; color: var(--neon-blue); margin-bottom: 20px; }
+        .footer-links { list-style: none; padding: 0; }
+        .footer-links a { text-decoration: none; color: rgba(255, 255, 255, 0.7); transition: 0.3s; }
+        .footer-links a:hover { color: var(--neon-blue); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+      <div class="logo-container">
+        <a href="/" class="logo-link-neon">
+          <img src="/static/logo.png" class="logo-img" alt="N&S Studio Logo" />
+          <span class="logo-text">N&S STUDIO</span>
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="/templates/index.html" id="lang-home" data-i18n="navHome">Asosiy</a>
+        <div class="dropdown-custom">
+          <a href="#" class="dropdown-trigger" id="lang-services-nav" data-i18n="navServices">Xizmatlar ▼</a>
+          <div class="dropdown-content">
+            <a href="/templates/service-details.html">Banner</a>
+            <a href="/templates/service-orakal.html">Arakal</a>
+            <a href="/templates/service-taklifnoma.html">Taklifnoma</a>
+            <a href="/templates/service-vizitka.html">Vizitka</a>
+            <a href="/templates/service-logo.html">Logo</a>
+            <a href="/templates/service-bukva.html">Bukva</a>
+          </div>
+        </div>
+        <select
+          id="langSelect"
+          class="bg-dark text-white border-secondary rounded p-1 ms-2"
+          aria-label="Til"
+        >
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <a href="//register" class="btn-register ms-3" id="lang-register" data-i18n="navRegister">Ro'yxatdan o'tish</a>
+      </div>
+    </nav>
+
+    <div class="constructor-wrapper">
+        <div class="left-tools">
+            <div class="tool-icon" title="Ikonkalar" onclick="toggleLibrary('iconLib')"><i class="fas fa-icons"></i></div>
+            <div class="tool-icon" title="Matn" onclick="addText()"><i class="fas fa-font"></i></div>
+            <div class="tool-icon" title="Rasm" onclick="document.getElementById('imgInput').click()"><i class="fas fa-image"></i></div>
+            <input type="file" id="imgInput" hidden accept="image/*" onchange="uploadImage(this)">
+            <div class="tool-icon" title="Grid" onclick="toggleGrid()"><i class="fas fa-border-all"></i></div>
+            <div class="tool-icon" title="Mockup Ko'rish" onclick="openMockup()"><i class="fas fa-eye"></i></div>
+        </div>
+
+        <div id="iconLib" class="library-panel">
+            <h5 class="mb-4" style="color:var(--neon);font-size:13px;text-transform:uppercase;letter-spacing:1px;">Logo Ikonkalari</h5>
+            <div id="iconGrid" class="icon-grid"></div>
+        </div>
+
+        <div class="canvas-area">
+            <div id="logoStage" onclick="stageClick(event)"></div>
+            <button class="mockup-btn" onclick="openMockup()">👁 Mockup Ko'rish</button>
+        </div>
+
+        <div class="right-panel">
+
+            <!-- 1. MATN TAHRIRI -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>✏️ Matn Tahriri</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div id="textControls" style="display:none;">
+                        <input type="text" id="matnTahrir" class="input-dark" placeholder="Matn yozing..." oninput="updateElementContent(this.value)">
+                        <div class="ctrl-row">
+                            <span class="ctrl-label">O'lcham</span>
+                            <input type="range" class="range-slider" id="slFontSize" min="10" max="300" value="40" oninput="applyProp('fontSize',this.value);document.getElementById('fontSizeVal').textContent=this.value+'px'">
+                            <span class="ctrl-val" id="fontSizeVal">40px</span>
+                        </div>
+                        <div style="display:flex;gap:8px;margin-bottom:12px;">
+                            <button class="btn-action btn-gray" style="padding:8px;" onclick="applyProp('bold')"><b>B</b></button>
+                            <button class="btn-action btn-gray" style="padding:8px;" onclick="applyProp('italic')"><i>I</i></button>
+                            <button class="btn-action btn-gray" style="padding:8px;" onclick="applyProp('underline')"><u>U</u></button>
+                        </div>
+                    </div>
+                    <p id="textHint" style="font-size:12px;color:#555;">Matn elementini tanlang</p>
+                </div>
+            </div>
+
+            <!-- FONT KUTUBXONASI -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>🔤 Shriftlar Kutubxonasi</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div class="font-grid" id="fontGrid"></div>
+                    <p style="font-size:11px;color:#555;margin:0;">Matn elementini tanlab shrift tanlang</p>
+                </div>
+            </div>
+
+            <!-- RANG -->
+            <div class="acc-section">
+                <div class="acc-header open" onclick="toggleAcc(this)"><span>🎨 Rang</span><span class="arr">▼</span></div>
+                <div class="acc-body open">
+                    <div class="color-row">
+                        <input type="color" id="colorPicker" style="width:34px;height:34px;border:none;background:none;cursor:pointer;border-radius:8px;" value="#333333" oninput="applyProp('color',this.value);document.getElementById('colorHex').value=this.value">
+                        <input type="text" id="colorHex" class="input-dark" style="margin:0;flex:1;" value="#333333" oninput="syncColor(this.value)">
+                    </div>
+                    <div class="bg-colors">
+                        <div class="bg-swatch" style="background:#000;" onclick="quickColor('#000000')"></div>
+                        <div class="bg-swatch" style="background:#fff;border-color:#555;" onclick="quickColor('#ffffff')"></div>
+                        <div class="bg-swatch" style="background:#00f2ff;" onclick="quickColor('#00f2ff')"></div>
+                        <div class="bg-swatch" style="background:#ff4d4d;" onclick="quickColor('#ff4d4d')"></div>
+                        <div class="bg-swatch" style="background:#ffc107;" onclick="quickColor('#ffc107')"></div>
+                        <div class="bg-swatch" style="background:#4caf50;" onclick="quickColor('#4caf50')"></div>
+                        <div class="bg-swatch" style="background:#3f51b5;" onclick="quickColor('#3f51b5')"></div>
+                        <div class="bg-swatch" style="background:#9c27b0;" onclick="quickColor('#9c27b0')"></div>
+                        <div class="bg-swatch" style="background:#ff9800;" onclick="quickColor('#ff9800')"></div>
+                        <div class="bg-swatch" style="background:#607d8b;" onclick="quickColor('#607d8b')"></div>
+                        <div class="bg-swatch" style="background:#795548;" onclick="quickColor('#795548')"></div>
+                        <div class="bg-swatch" style="background:#e91e63;" onclick="quickColor('#e91e63')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRADIENT -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>🌈 Gradient Effekt</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div class="grad-type-btns">
+                        <div class="grad-type-btn active" id="gradLinearBtn" onclick="setGradType('linear')">Linear</div>
+                        <div class="grad-type-btn" id="gradRadialBtn" onclick="setGradType('radial')">Radial</div>
+                        <div class="grad-type-btn" id="gradNoneBtn" onclick="removeGradient()">Yo'q</div>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Rang 1</span>
+                        <input type="color" id="grad1" value="#00f2ff" style="width:34px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;" oninput="applyGradient()">
+                        <span class="ctrl-label">Rang 2</span>
+                        <input type="color" id="grad2" value="#9c27b0" style="width:34px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;" oninput="applyGradient()">
+                    </div>
+                    <div class="ctrl-row" id="gradAngleRow">
+                        <span class="ctrl-label">Burchak</span>
+                        <input type="range" class="range-slider" id="gradAngle" min="0" max="360" value="135" oninput="applyGradient();document.getElementById('gradAngleVal').textContent=this.value+'°'">
+                        <span class="ctrl-val" id="gradAngleVal">135°</span>
+                    </div>
+                    <div id="gradPreview" class="grad-preview" style="background:linear-gradient(135deg,#00f2ff,#9c27b0);"></div>
+                    <button class="btn-action" onclick="applyGradient()">✅ Gradient Qo'llash</button>
+                </div>
+            </div>
+
+            <!-- O'LCHAM VA POZITSIYA -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>📐 O'lcham & Pozitsiya</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Kenglik</span>
+                        <input type="range" class="range-slider" id="slWidth" min="20" max="600" value="100" oninput="applyProp('width',this.value);document.getElementById('widthVal').textContent=this.value+'px'">
+                        <span class="ctrl-val" id="widthVal">100px</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Balandlik</span>
+                        <input type="range" class="range-slider" id="slHeight" min="20" max="600" value="100" oninput="applyProp('height',this.value);document.getElementById('heightVal').textContent=this.value+'px'">
+                        <span class="ctrl-val" id="heightVal">100px</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Aylantirish</span>
+                        <input type="range" class="range-slider" id="slRotate" min="0" max="360" value="0" oninput="applyProp('rotate',this.value);document.getElementById('rotateVal').textContent=this.value+'°'">
+                        <span class="ctrl-val" id="rotateVal">0°</span>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-bottom:8px;">
+                        <button class="btn-action btn-gray" style="padding:7px;font-size:11px;" onclick="alignEl('left')">⬅</button>
+                        <button class="btn-action btn-gray" style="padding:7px;font-size:11px;" onclick="alignEl('center')">↔</button>
+                        <button class="btn-action btn-gray" style="padding:7px;font-size:11px;" onclick="alignEl('right')">➡</button>
+                        <button class="btn-action btn-gray" style="padding:7px;font-size:11px;" onclick="alignEl('top')">⬆</button>
+                        <button class="btn-action btn-gray" style="padding:7px;font-size:11px;" onclick="alignEl('middle')">↕</button>
+                        <button class="btn-action btn-gray" style="padding:7px;font-size:11px;" onclick="alignEl('bottom')">⬇</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EFFEKTLAR -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>✨ Effektlar</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Blur</span>
+                        <input type="range" class="range-slider" id="slBlur" min="0" max="20" value="0" oninput="applyProp('blur',this.value);document.getElementById('blurVal').textContent=this.value+'px'">
+                        <span class="ctrl-val" id="blurVal">0px</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Soya</span>
+                        <input type="range" class="range-slider" id="slShadow" min="0" max="40" value="0" oninput="applyProp('shadow',this.value);document.getElementById('shadowVal').textContent=this.value+'px'">
+                        <span class="ctrl-val" id="shadowVal">0px</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Shaffoflik</span>
+                        <input type="range" class="range-slider" id="slOpacity" min="5" max="100" value="100" oninput="applyProp('opacity',this.value);document.getElementById('opacityVal').textContent=this.value+'%'">
+                        <span class="ctrl-val" id="opacityVal">100%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YANGI: RASM TAHRIRI -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>🖼️ Rasm Tahriri</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Yorqinlik</span>
+                        <input type="range" class="range-slider" id="slBrightness" min="0" max="200" value="100" oninput="applyImageFilter()">
+                        <span class="ctrl-val" id="brightnessVal">100%</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Kontrast</span>
+                        <input type="range" class="range-slider" id="slContrast" min="0" max="200" value="100" oninput="applyImageFilter()">
+                        <span class="ctrl-val" id="contrastVal">100%</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">To'yinish</span>
+                        <input type="range" class="range-slider" id="slSaturate" min="0" max="300" value="100" oninput="applyImageFilter()">
+                        <span class="ctrl-val" id="saturateVal">100%</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Rang toni</span>
+                        <input type="range" class="range-slider" id="slHue" min="0" max="360" value="0" oninput="applyImageFilter()">
+                        <span class="ctrl-val" id="hueVal">0°</span>
+                    </div>
+                    <div class="ctrl-row">
+                        <span class="ctrl-label">Sepia</span>
+                        <input type="range" class="range-slider" id="slSepia" min="0" max="100" value="0" oninput="applyImageFilter()">
+                        <span class="ctrl-val" id="sepiaVal">0%</span>
+                    </div>
+                    <p style="font-size:11px;color:#888;margin-bottom:10px;">Tezkor filtrlar:</p>
+                    <div class="img-filter-row">
+                        <div class="img-filter-btn" onclick="applyPresetFilter('normal')">Normal</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('grayscale')">Kulrang</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('sepia')">Sepia</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('vivid')">Yorqin</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('dark')">Qorong'u</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('cold')">Sovuq</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('warm')">Issiq</div>
+                        <div class="img-filter-btn" onclick="applyPresetFilter('invert')">Inversi</div>
+                    </div>
+                    <button class="btn-action btn-gray" onclick="resetImageFilters()">↺ Filtrlarni tiklash</button>
+                    <p style="font-size:11px;color:#555;margin:4px 0 0;">Rasm elementini tanlab ishlating</p>
+                </div>
+            </div>
+
+            <!-- KANVAS FONI -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>🎭 Kanvas Foni</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div class="bg-colors">
+                        <div class="bg-swatch" style="background:#fff;border-color:#555;" onclick="setCanvasBg('#ffffff')"></div>
+                        <div class="bg-swatch" style="background:#000;" onclick="setCanvasBg('#000000')"></div>
+                        <div class="bg-swatch" style="background:#0d0d11;" onclick="setCanvasBg('#0d0d11')"></div>
+                        <div class="bg-swatch" style="background:#1a1a2e;" onclick="setCanvasBg('#1a1a2e')"></div>
+                        <div class="bg-swatch" style="background:#f5f5f0;" onclick="setCanvasBg('#f5f5f0')"></div>
+                        <div class="bg-swatch" style="background:linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:8px 8px;" onclick="setCanvasBg('transparent')" title="Shaffof"></div>
+                    </div>
+                    <input type="color" class="input-dark" style="height:40px;padding:4px;" oninput="setCanvasBg(this.value)">
+                </div>
+            </div>
+
+            <!-- QATLAMLAR -->
+            <div class="acc-section">
+                <div class="acc-header open" onclick="toggleAcc(this)"><span>🗂 Qatlamlar</span><span class="arr">▼</span></div>
+                <div class="acc-body open">
+                    <div id="layersList" class="layers-list"><p style="font-size:12px;color:#555;text-align:center;padding:10px 0;">Hali element yo'q</p></div>
+                </div>
+            </div>
+
+            <!-- TARTIB & AMALLAR -->
+            <div class="acc-section">
+                <div class="acc-header" onclick="toggleAcc(this)"><span>⚙️ Tartib & Amallar</span><span class="arr">▼</span></div>
+                <div class="acc-body">
+                    <div style="display:flex;gap:8px;margin-bottom:8px;">
+                        <button class="btn-action btn-gray" style="padding:9px;font-size:12px;" onclick="layerEl('up')">⬆ Yuqori</button>
+                        <button class="btn-action btn-gray" style="padding:9px;font-size:12px;" onclick="layerEl('down')">⬇ Pastga</button>
+                    </div>
+                    <button class="btn-action btn-gray" onclick="duplicateElement()">⧉ Nusxalash</button>
+                    <button class="btn-action btn-danger" onclick="deleteElement()">🗑 O'chirish</button>
+                </div>
+            </div>
+
+            <!-- YUKLASH -->
+            <div class="acc-section">
+                <div class="acc-header open" onclick="toggleAcc(this)"><span>📥 Yuklash</span><span class="arr">▼</span></div>
+                <div class="acc-body open">
+                    <button class="btn-action" onclick="saveLogo('png')">📥 PNG Yuklash</button>
+                    <button class="btn-action btn-warn" onclick="saveLogo('jpeg')">📥 JPEG Yuklash</button>
+                    <button class="btn-action btn-purple" onclick="saveSVG()">📐 SVG Yuklash (Vector)</button>
+                    <button type="button" class="btn-action" style="margin-top:10px;" onclick="openLogoOrder()" data-i18n="lgoBuyurtma">BUYURTMA BERISH</button>
+                </div>
+            </div>
+
+        </div><!-- /.right-panel -->
+    </div>
+
+    <!-- MOCKUP MODAL -->
+    <div class="mockup-overlay" id="mockupOverlay">
+        <div class="mockup-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                <div class="mockup-title">👁 Mockup — Real Hayotda Ko'rish</div>
+                <button class="mockup-close" onclick="closeMockup()">✕ Yopish</button>
+            </div>
+            <div class="mockup-tabs">
+                <div class="mockup-tab active" onclick="switchMockup('tshirt',this)">👕 Futbolka</div>
+                <div class="mockup-tab" onclick="switchMockup('card',this)">💳 Vizitka</div>
+                <div class="mockup-tab" onclick="switchMockup('banner',this)">🖼 Banner</div>
+                <div class="mockup-tab" onclick="switchMockup('mug',this)">☕ Krujka</div>
+                <div class="mockup-tab" onclick="switchMockup('bag',this)">👜 Sumka</div>
+            </div>
+            <div class="mockup-scene active" id="mock-tshirt">
+                <svg width="500" height="420" viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M150,60 L100,80 L50,130 L100,150 L100,370 L400,370 L400,150 L450,130 L400,80 L350,60 C340,80 320,95 300,100 C290,110 260,115 250,115 C240,115 210,110 200,100 C180,95 160,80 150,60Z" fill="#f0f0f0" stroke="#ddd" stroke-width="2"/>
+                    <image id="mockLogoTshirt" x="175" y="150" width="150" height="150" style="opacity:0.9"/>
+                    <path d="M150,60 C160,80 180,95 200,100 C210,110 240,115 250,115 C260,115 290,110 300,100 C320,95 340,80 350,60" fill="none" stroke="#ddd" stroke-width="2"/>
+                </svg>
+            </div>
+            <div class="mockup-scene" id="mock-card">
+                <svg width="500" height="300" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="40" y="50" width="420" height="200" rx="12" fill="#1a1a2e" stroke="#333" stroke-width="1"/>
+                    <rect x="40" y="50" width="140" height="200" rx="12" fill="#00f2ff" opacity="0.15"/>
+                    <image id="mockLogoCard" x="60" y="90" width="100" height="100"/>
+                    <rect x="220" y="90" width="200" height="10" rx="5" fill="#fff" opacity="0.7"/>
+                    <rect x="220" y="112" width="140" height="8" rx="4" fill="#00f2ff" opacity="0.5"/>
+                    <rect x="220" y="145" width="180" height="6" rx="3" fill="#fff" opacity="0.3"/>
+                    <rect x="220" y="160" width="160" height="6" rx="3" fill="#fff" opacity="0.3"/>
+                </svg>
+            </div>
+            <div class="mockup-scene" id="mock-banner">
+                <svg width="500" height="280" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00f2ff"/><stop offset="100%" stop-color="#9c27b0"/></linearGradient></defs>
+                    <rect x="0" y="0" width="500" height="280" fill="#e8e8e8"/>
+                    <rect x="20" y="20" width="460" height="240" rx="4" fill="#1a1a2e" stroke="#555" stroke-width="1"/>
+                    <rect x="20" y="20" width="460" height="240" rx="4" fill="url(#bannerGrad)" opacity="0.3"/>
+                    <image id="mockLogoBanner" x="170" y="65" width="160" height="160"/>
+                </svg>
+            </div>
+            <div class="mockup-scene" id="mock-mug">
+                <svg width="400" height="320" viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="185" cy="80" rx="120" ry="20" fill="#ccc"/>
+                    <path d="M65,80 Q60,200 65,240 Q120,270 185,270 Q250,270 305,240 Q310,200 305,80Z" fill="#e0e0e0" stroke="#bbb" stroke-width="1.5"/>
+                    <path d="M305,110 Q340,110 340,155 Q340,200 305,200" fill="none" stroke="#bbb" stroke-width="10" stroke-linecap="round"/>
+                    <image id="mockLogoMug" x="110" y="110" width="150" height="120" style="opacity:0.85"/>
+                    <ellipse cx="185" cy="270" rx="120" ry="15" fill="#ccc"/>
+                </svg>
+            </div>
+            <div class="mockup-scene" id="mock-bag">
+                <svg width="400" height="360" viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M150,90 Q155,60 200,55 Q245,60 250,90" fill="none" stroke="#888" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="80" y="90" width="240" height="240" rx="15" fill="#f5f0e8" stroke="#ddd" stroke-width="2"/>
+                    <line x1="80" y1="150" x2="320" y2="150" stroke="#ddd" stroke-width="1"/>
+                    <image id="mockLogoBag" x="125" y="165" width="150" height="130"/>
+                </svg>
+            </div>
+            <p style="text-align:center;color:#555;font-size:12px;margin-top:15px;">Logo real vaqtda yangilanadi</p>
+        </div>
+    </div>
+
+    <div id="ns-footer-root"></div>
+
+<script src="/static/ns-site.js"></script>
+<script>
+    let selectedEl  = null;
+    let elCounter   = 0;
+    let gradType    = 'linear';
+    const stage     = document.getElementById('logoStage');
+
+    /* ─────────────────────────────────────────
+       ACCORDION
+    ───────────────────────────────────────── */
+    function toggleAcc(h){
+        const b = h.nextElementSibling;
+        const open = b.classList.contains('open');
+        b.classList.toggle('open',!open);
+        h.classList.toggle('open',!open);
+    }
+
+    /* ─────────────────────────────────────────
+       IKONKALAR
+    ───────────────────────────────────────── */
+    const icons = [
+        'fa-building','fa-briefcase','fa-handshake','fa-chart-line','fa-chart-pie',
+        'fa-coins','fa-wallet','fa-credit-card','fa-landmark','fa-scale-balanced',
+        'fa-microchip','fa-laptop-code','fa-robot','fa-brain','fa-network-wired',
+        'fa-satellite','fa-server','fa-shield-halved','fa-lock','fa-fingerprint',
+        'fa-pen-nib','fa-palette','fa-compass','fa-drafting-compass','fa-bezier-curve',
+        'fa-vector-square','fa-wand-magic-sparkles','fa-paintbrush','fa-camera','fa-film',
+        'fa-leaf','fa-seedling','fa-tree','fa-sun','fa-mountain-sun',
+        'fa-water','fa-wind','fa-fire-flame-curved','fa-snowflake','fa-globe-americas',
+        'fa-crown','fa-gem','fa-star','fa-infinity','fa-atom',
+        'fa-dna','fa-bolt','fa-diamond','fa-circle-nodes','fa-hexagon-nodes',
+    ];
+    icons.forEach(ic => {
+        const d = document.createElement('div');
+        d.className = 'icon-item';
+        d.innerHTML = `<i class="fas ${ic}"></i>`;
+        d.title = ic.replace('fa-','');
+        d.onclick = () => addIconToCanvas(ic);
+        document.getElementById('iconGrid').appendChild(d);
+    });
+
+    /* ─────────────────────────────────────────
+       FONT KUTUBXONASI
+    ───────────────────────────────────────── */
+    const fontList = [
+        {name:'Orbitron',    family:"'Orbitron',sans-serif",        preview:'LOGO'},
+        {name:'Montserrat',  family:"'Montserrat',sans-serif",      preview:'Logo'},
+        {name:'Playfair',    family:"'Playfair Display',serif",     preview:'Logo'},
+        {name:'Pacifico',    family:"'Pacifico',cursive",           preview:'Logo'},
+        {name:'Raleway',     family:"'Raleway',sans-serif",         preview:'LOGO'},
+        {name:'Oswald',      family:"'Oswald',sans-serif",          preview:'LOGO'},
+        {name:'Dancing',     family:"'Dancing Script',cursive",     preview:'Logo'},
+        {name:'Bebas Neue',  family:"'Bebas Neue',sans-serif",      preview:'LOGO'},
+        {name:'Righteous',   family:"'Righteous',sans-serif",       preview:'Logo'},
+        {name:'Audiowide',   family:"'Audiowide',sans-serif",       preview:'LOGO'},
+        {name:'Exo 2',       family:"'Exo 2',sans-serif",           preview:'Logo'},
+        {name:'Cinzel',      family:"'Cinzel',serif",               preview:'LOGO'},
+        {name:'Lobster',     family:"'Lobster',cursive",            preview:'Logo'},
+        {name:'Russo One',   family:"'Russo One',sans-serif",       preview:'LOGO'},
+        {name:'Marker',      family:"'Permanent Marker',cursive",   preview:'Logo'},
+    ];
+    const fontGrid = document.getElementById('fontGrid');
+    fontList.forEach(f => {
+        const c = document.createElement('div');
+        c.className = 'font-card';
+        c.dataset.family = f.family;
+        c.innerHTML = `<div class="font-preview" style="font-family:${f.family}">${f.preview}</div><div class="font-name">${f.name}</div>`;
+        c.onclick = () => {
+            document.querySelectorAll('.font-card').forEach(x=>x.classList.remove('font-selected'));
+            c.classList.add('font-selected');
+            applyProp('fontFamily', f.family);
+        };
+        fontGrid.appendChild(c);
+    });
+
+    /* ─────────────────────────────────────────
+       ELEMENT YARATISH
+    ───────────────────────────────────────── */
+    function toggleLibrary(id){ document.getElementById(id).classList.toggle('active'); }
+
+    function addIconToCanvas(iconClass){
+        const el = createBaseEl('icon');
+        el.dataset.iconClass = iconClass;
+        const i = document.createElement('i');
+        i.className = `fas ${iconClass}`;
+        i.style.fontSize = '80px';
+        i.style.color = '#333';
+        el.appendChild(i);
+        finalizeEl(el);
+    }
+
+    function addText(){
+        const el = createBaseEl('text');
+        const sp = document.createElement('span');
+        sp.textContent = 'Yangi Matn';
+        sp.style.fontSize = '40px';
+        sp.style.color = '#333';
+        sp.style.fontWeight = 'bold';
+        sp.style.whiteSpace = 'nowrap';
+        el.appendChild(sp);
+        finalizeEl(el);
+    }
+
+    function uploadImage(input){
+        if(!input.files||!input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            const el = createBaseEl('image');
+            el.style.width  = '200px';
+            el.style.height = '200px';
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            el.appendChild(img);
+            finalizeEl(el);
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    function createBaseEl(type){
+        const el = document.createElement('div');
+        el.className = 'logo-el';
+        el.style.left = '80px';
+        el.style.top  = '80px';
+        el.dataset.elid   = ++elCounter;
+        el.dataset.eltype = type;
+        el.dataset.elname = type + ' ' + elCounter;
+        el.dataset.visible = 'true';
+        el.dataset.rotate  = '0';
+        el.dataset.blur    = '0';
+        el.dataset.shadow  = '0';
+        el.dataset.opacity = '100';
+        return el;
+    }
+
+    function finalizeEl(el){
+        addResizeHandles(el);
+        addDeleteBtn(el);
+        makeDraggable(el);
+        el.addEventListener('mousedown', e => {
+            if(e.target.classList.contains('rz')) return;
+            if(e.target.classList.contains('el-delete')) return;
+            e.stopPropagation();
+        });
+        el.addEventListener('click', e => {
+            if(e.target.classList.contains('rz')) return;
+            if(e.target.classList.contains('el-delete')) return;
+            e.stopPropagation();
+            selectEl(el);
+        });
+        stage.appendChild(el);
+        selectEl(el);
+        refreshLayers();
+    }
+
+    /* ─────────────────────────────────────────
+       8 TA RESIZE NUQTASI
+    ───────────────────────────────────────── */
+    function addResizeHandles(el){
+        const dirs = ['tl','tm','tr','ml','mr','bl','bm','br'];
+        dirs.forEach(d => {
+            const rz = document.createElement('div');
+            rz.className = `rz rz-${d}`;
+            rz.dataset.dir = d;
+            el.appendChild(rz);
+            rz.addEventListener('mousedown', e => { e.stopPropagation(); startResize(e, el, d); });
+        });
+    }
+
+    function startResize(e, el, dir){
+        e.preventDefault();
+        const startX  = e.clientX;
+        const startY  = e.clientY;
+        const startW  = el.offsetWidth  || 100;
+        const startH  = el.offsetHeight || 100;
+        const startL  = parseInt(el.style.left) || 0;
+        const startT  = parseInt(el.style.top)  || 0;
+
+        function onMove(ev){
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+            let newW = startW, newH = startH, newL = startL, newT = startT;
+
+            if(dir.includes('r')) newW = Math.max(30, startW + dx);
+            if(dir.includes('l')){ newW = Math.max(30, startW - dx); newL = startL + (startW - newW); }
+            if(dir.includes('b')) newH = Math.max(30, startH + dy);
+            if(dir.includes('t')){ newH = Math.max(30, startH - dy); newT = startT + (startH - newH); }
+
+            el.style.width  = newW + 'px';
+            el.style.height = newH + 'px';
+            el.style.left   = newL + 'px';
+            el.style.top    = newT + 'px';
+
+            // Paneldagi slider'larni yangilash
+            document.getElementById('slWidth').value  = newW;
+            document.getElementById('widthVal').textContent = Math.round(newW) + 'px';
+            document.getElementById('slHeight').value = newH;
+            document.getElementById('heightVal').textContent = Math.round(newH) + 'px';
+        }
+        function onUp(){ document.removeEventListener('mousemove',onMove); document.removeEventListener('mouseup',onUp); }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup',   onUp);
+    }
+
+    /* ─────────────────────────────────────────
+       O'CHIRISH TUGMASI (X)
+    ───────────────────────────────────────── */
+    function addDeleteBtn(el){
+        const btn = document.createElement('div');
+        btn.className = 'el-delete';
+        btn.textContent = '✕';
+        btn.title = "O'chirish";
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            el.remove();
+            if(selectedEl === el) selectedEl = null;
+            refreshLayers();
+        });
+        el.appendChild(btn);
+    }
+
+    /* ─────────────────────────────────────────
+       TANLASH / TANLAMLIK
+    ───────────────────────────────────────── */
+    function selectEl(el){
+        deselectAll();
+        selectedEl = el;
+        el.classList.add('selected');
+
+        const isText = el.querySelector('span');
+        const isImg  = el.querySelector('img');
+
+        document.getElementById('textControls').style.display = isText ? 'block' : 'none';
+        document.getElementById('textHint').style.display     = isText ? 'none'  : 'block';
+        if(isText){
+            document.getElementById('matnTahrir').value = el.querySelector('span').textContent;
+            const fs = parseInt(el.querySelector('span').style.fontSize) || 40;
+            document.getElementById('slFontSize').value = fs;
+            document.getElementById('fontSizeVal').textContent = fs + 'px';
+        }
+
+        // Slider'larni joriy elementga moslashtirish
+        const w = el.offsetWidth  || parseInt(el.style.width)  || 100;
+        const h = el.offsetHeight || parseInt(el.style.height) || 100;
+        document.getElementById('slWidth').value  = w; document.getElementById('widthVal').textContent  = Math.round(w)+'px';
+        document.getElementById('slHeight').value = h; document.getElementById('heightVal').textContent = Math.round(h)+'px';
+        document.getElementById('slRotate').value = el.dataset.rotate||0; document.getElementById('rotateVal').textContent = (el.dataset.rotate||0)+'°';
+        document.getElementById('slBlur').value   = el.dataset.blur  ||0; document.getElementById('blurVal').textContent   = (el.dataset.blur  ||0)+'px';
+        document.getElementById('slShadow').value = el.dataset.shadow||0; document.getElementById('shadowVal').textContent = (el.dataset.shadow||0)+'px';
+        document.getElementById('slOpacity').value= el.dataset.opacity||100; document.getElementById('opacityVal').textContent=(el.dataset.opacity||100)+'%';
+
+        refreshLayers();
+    }
+
+    function deselectAll(){
+        document.querySelectorAll('.logo-el.selected').forEach(e=>e.classList.remove('selected'));
+        selectedEl = null;
+    }
+
+    function stageClick(e){
+        if(e.target === stage){ deselectAll(); refreshLayers(); }
+    }
+
+    /* ─────────────────────────────────────────
+       XUSUSIYAT QO'LLASH (applyProp)
+    ───────────────────────────────────────── */
+    function applyProp(type, val){
+        if(!selectedEl) return;
+        const inner = selectedEl.querySelector('i, span, img');
+
+        if(type === 'width')  { selectedEl.style.width  = val+'px'; }
+        if(type === 'height') { selectedEl.style.height = val+'px'; }
+        if(type === 'rotate') {
+            selectedEl.dataset.rotate = val;
+            selectedEl.style.transform = `rotate(${val}deg)`;
+        }
+        if(type === 'blur')   {
+            selectedEl.dataset.blur = val;
+            applyFilterToInner(selectedEl);
+        }
+        if(type === 'shadow') {
+            selectedEl.dataset.shadow = val;
+            applyFilterToInner(selectedEl);
+        }
+        if(type === 'opacity'){
+            selectedEl.dataset.opacity = val;
+            selectedEl.style.opacity = val/100;
+        }
+        if(type === 'color' && inner && inner.tagName !== 'IMG'){
+            inner.style.color = val;
+        }
+        if(type === 'fontSize' && inner && inner.tagName === 'SPAN'){
+            inner.style.fontSize = val + 'px';
+        }
+        if(type === 'fontFamily' && inner && inner.tagName === 'SPAN'){
+            inner.style.fontFamily = val;
+        }
+        if(type === 'bold' && inner && inner.tagName === 'SPAN'){
+            inner.style.fontWeight = inner.style.fontWeight === 'bold' ? 'normal' : 'bold';
+        }
+        if(type === 'italic' && inner && inner.tagName === 'SPAN'){
+            inner.style.fontStyle = inner.style.fontStyle === 'italic' ? 'normal' : 'italic';
+        }
+        if(type === 'underline' && inner && inner.tagName === 'SPAN'){
+            inner.style.textDecoration = inner.style.textDecoration === 'underline' ? 'none' : 'underline';
+        }
+    }
+
+    function applyFilterToInner(el){
+        const blur   = el.dataset.blur   || 0;
+        const shadow = el.dataset.shadow || 0;
+        const inner  = el.querySelector('i,span,img');
+        if(inner) inner.style.filter = `blur(${blur}px) drop-shadow(0 0 ${shadow}px rgba(0,0,0,0.6))`;
+    }
+
+    function quickColor(hex){
+        document.getElementById('colorPicker').value = hex;
+        document.getElementById('colorHex').value    = hex;
+        applyProp('color', hex);
+    }
+
+    function syncColor(val){
+        if(/^#[0-9a-fA-F]{6}$/.test(val)){
+            document.getElementById('colorPicker').value = val;
+            applyProp('color', val);
+        }
+    }
+
+    /* ─────────────────────────────────────────
+       RASM FILTRLARI (YANGI BO'LIM)
+    ───────────────────────────────────────── */
+    function applyImageFilter(){
+        if(!selectedEl) return;
+        const img = selectedEl.querySelector('img');
+        if(!img) return;
+
+        const brightness = document.getElementById('slBrightness').value;
+        const contrast   = document.getElementById('slContrast').value;
+        const saturate   = document.getElementById('slSaturate').value;
+        const hue        = document.getElementById('slHue').value;
+        const sepia      = document.getElementById('slSepia').value;
+        const blur       = selectedEl.dataset.blur   || 0;
+        const shadow     = selectedEl.dataset.shadow || 0;
+
+        document.getElementById('brightnessVal').textContent = brightness + '%';
+        document.getElementById('contrastVal').textContent   = contrast   + '%';
+        document.getElementById('saturateVal').textContent   = saturate   + '%';
+        document.getElementById('hueVal').textContent        = hue        + '°';
+        document.getElementById('sepiaVal').textContent      = sepia      + '%';
+
+        img.style.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%) hue-rotate(${hue}deg) sepia(${sepia}%) blur(${blur}px) drop-shadow(0 0 ${shadow}px rgba(0,0,0,0.5))`;
+    }
+
+    function applyPresetFilter(preset){
+        if(!selectedEl){ return; }
+        const img = selectedEl.querySelector('img');
+        if(!img) return;
+
+        const presets = {
+            normal:    {brightness:100, contrast:100, saturate:100, hue:0,   sepia:0},
+            grayscale: {brightness:100, contrast:100, saturate:0,   hue:0,   sepia:0},
+            sepia:     {brightness:100, contrast:90,  saturate:50,  hue:0,   sepia:80},
+            vivid:     {brightness:110, contrast:130, saturate:200, hue:0,   sepia:0},
+            dark:      {brightness:60,  contrast:120, saturate:80,  hue:0,   sepia:0},
+            cold:      {brightness:100, contrast:110, saturate:90,  hue:200, sepia:0},
+            warm:      {brightness:105, contrast:100, saturate:120, hue:20,  sepia:10},
+            invert:    {brightness:100, contrast:100, saturate:100, hue:180, sepia:0},
+        };
+        const p = presets[preset];
+        if(!p) return;
+
+        document.getElementById('slBrightness').value = p.brightness;
+        document.getElementById('slContrast').value   = p.contrast;
+        document.getElementById('slSaturate').value   = p.saturate;
+        document.getElementById('slHue').value        = p.hue;
+        document.getElementById('slSepia').value      = p.sepia;
+        applyImageFilter();
+
+        document.querySelectorAll('.img-filter-btn').forEach(b=>b.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    function resetImageFilters(){
+        ['slBrightness','slContrast','slSaturate','slHue','slSepia'].forEach(id => {
+            const el = document.getElementById(id);
+            el.value = id === 'slBrightness'||id === 'slContrast'||id === 'slSaturate' ? 100 : 0;
+        });
+        document.querySelectorAll('.img-filter-btn').forEach(b=>b.classList.remove('active'));
+        applyImageFilter();
+    }
+
+    /* ─────────────────────────────────────────
+       GRADIENT
+    ───────────────────────────────────────── */
+    function setGradType(type){
+        gradType = type;
+        document.querySelectorAll('.grad-type-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('grad'+type.charAt(0).toUpperCase()+type.slice(1)+'Btn').classList.add('active');
+        document.getElementById('gradAngleRow').style.display = type==='radial' ? 'none' : 'flex';
+        applyGradient();
+    }
+
+    function applyGradient(){
+        const c1    = document.getElementById('grad1').value;
+        const c2    = document.getElementById('grad2').value;
+        const angle = document.getElementById('gradAngle').value;
+        const grad  = gradType==='linear'
+            ? `linear-gradient(${angle}deg,${c1},${c2})`
+            : `radial-gradient(circle,${c1},${c2})`;
+        document.getElementById('gradPreview').style.background = grad;
+        if(!selectedEl) return;
+        const inner = selectedEl.querySelector('i,span');
+        if(inner){
+            inner.style.background           = grad;
+            inner.style.webkitBackgroundClip = 'text';
+            inner.style.webkitTextFillColor  = 'transparent';
+            inner.style.backgroundClip       = 'text';
+        }
+    }
+
+    function removeGradient(){
+        document.querySelectorAll('.grad-type-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById('gradNoneBtn').classList.add('active');
+        if(!selectedEl) return;
+        const inner = selectedEl.querySelector('i,span');
+        if(inner){
+            inner.style.background           = '';
+            inner.style.webkitBackgroundClip = '';
+            inner.style.webkitTextFillColor  = '';
+            inner.style.backgroundClip       = '';
+        }
+    }
+
+    /* ─────────────────────────────────────────
+       MATN KONTENTINI YANGILASH
+    ───────────────────────────────────────── */
+    function updateElementContent(val){
+        if(selectedEl && selectedEl.querySelector('span'))
+            selectedEl.querySelector('span').textContent = val;
+    }
+
+    /* ─────────────────────────────────────────
+       HIZALASH
+    ───────────────────────────────────────── */
+    function alignEl(dir){
+        if(!selectedEl) return;
+        const sw=stage.offsetWidth, sh=stage.offsetHeight;
+        const ew=selectedEl.offsetWidth, eh=selectedEl.offsetHeight;
+        if(dir==='left')   selectedEl.style.left='0px';
+        if(dir==='center') selectedEl.style.left=((sw-ew)/2)+'px';
+        if(dir==='right')  selectedEl.style.left=(sw-ew)+'px';
+        if(dir==='top')    selectedEl.style.top='0px';
+        if(dir==='middle') selectedEl.style.top=((sh-eh)/2)+'px';
+        if(dir==='bottom') selectedEl.style.top=(sh-eh)+'px';
+    }
+
+    /* ─────────────────────────────────────────
+       LAYERS
+    ───────────────────────────────────────── */
+    function refreshLayers(){
+        const list = document.getElementById('layersList');
+        const els  = Array.from(stage.querySelectorAll('.logo-el')).reverse();
+        if(!els.length){
+            list.innerHTML='<p style="font-size:12px;color:#555;text-align:center;padding:10px 0;">Hali element yo\'q</p>';
+            return;
+        }
+        list.innerHTML='';
+        const typeIcon = {icon:'⬡', text:'T', image:'🖼'};
+        els.forEach(el=>{
+            const isActive  = el===selectedEl;
+            const isVisible = el.dataset.visible!=='false';
+            const type      = el.dataset.eltype||'el';
+            const name      = el.dataset.elname||(type+' 1');
+            const item      = document.createElement('div');
+            item.className  = 'layer-item'+(isActive?' layer-active':'');
+            item.innerHTML  = `
+                <div class="layer-icon">${typeIcon[type]||'⬡'}</div>
+                <span class="layer-name">${name}</span>
+                <button class="layer-vis" onclick="toggleLayerVis(event,'${el.dataset.elid}')">${isVisible?'👁':'🚫'}</button>
+                <div class="layer-btns">
+                    <button class="layer-btn" onclick="layerMoveId(event,'${el.dataset.elid}','up')">↑</button>
+                    <button class="layer-btn" onclick="layerMoveId(event,'${el.dataset.elid}','down')">↓</button>
+                    <button class="layer-btn" style="color:#f66;" onclick="layerDeleteId(event,'${el.dataset.elid}')">✕</button>
+                </div>`;
+            item.addEventListener('click',()=>{ if(el.parentNode) selectEl(el); });
+            list.appendChild(item);
+        });
+    }
+
+    function getElById(id){ return stage.querySelector(`.logo-el[data-elid="${id}"]`); }
+
+    function toggleLayerVis(e,id){
+        e.stopPropagation();
+        const el=getElById(id); if(!el) return;
+        const vis=el.dataset.visible!=='false';
+        el.dataset.visible=vis?'false':'true';
+        el.style.display=vis?'none':'flex';
+        refreshLayers();
+    }
+    function layerMoveId(e,id,dir){
+        e.stopPropagation();
+        const el=getElById(id); if(!el) return;
+        const z=parseInt(el.style.zIndex||1);
+        el.style.zIndex=dir==='up'?z+1:Math.max(1,z-1);
+        refreshLayers();
+    }
+    function layerDeleteId(e,id){
+        e.stopPropagation();
+        const el=getElById(id); if(!el) return;
+        el.remove();
+        if(selectedEl===el) selectedEl=null;
+        refreshLayers();
+    }
+    function layerEl(dir){
+        if(!selectedEl) return;
+        const z=parseInt(selectedEl.style.zIndex||1);
+        selectedEl.style.zIndex=dir==='up'?z+1:Math.max(1,z-1);
+        refreshLayers();
+    }
+
+    /* ─────────────────────────────────────────
+       NUSXALASH / O'CHIRISH
+    ───────────────────────────────────────── */
+    function duplicateElement(){
+        if(!selectedEl) return;
+        const clone=selectedEl.cloneNode(true);
+        clone.style.top =(parseInt(selectedEl.style.top) +20)+'px';
+        clone.style.left=(parseInt(selectedEl.style.left)+20)+'px';
+        clone.dataset.elid=++elCounter;
+        clone.dataset.elname=selectedEl.dataset.eltype+' '+elCounter;
+        // clone ichidagi event listenerlarni qayta ulash
+        clone.querySelectorAll('.rz').forEach(rz=>{
+            rz.addEventListener('mousedown',e=>{e.stopPropagation();startResize(e,clone,rz.dataset.dir);});
+        });
+        clone.querySelector('.el-delete').addEventListener('click',e=>{
+            e.stopPropagation(); clone.remove();
+            if(selectedEl===clone) selectedEl=null;
+            refreshLayers();
+        });
+        makeDraggable(clone);
+        clone.addEventListener('click',e=>{
+            if(e.target.classList.contains('rz')||e.target.classList.contains('el-delete')) return;
+            e.stopPropagation(); selectEl(clone);
+        });
+        stage.appendChild(clone);
+        selectEl(clone);
+        refreshLayers();
+    }
+
+    function deleteElement(){
+        if(selectedEl){ selectedEl.remove(); selectedEl=null; refreshLayers(); }
+    }
+
+    /* ─────────────────────────────────────────
+       DRAG
+    ───────────────────────────────────────── */
+    function makeDraggable(el){
+        let p1=0,p2=0,p3=0,p4=0;
+        el.addEventListener('mousedown',e=>{
+            if(e.target.classList.contains('rz')||e.target.classList.contains('el-delete')) return;
+            p3=e.clientX; p4=e.clientY;
+            const move=ev=>{
+                p1=p3-ev.clientX; p2=p4-ev.clientY; p3=ev.clientX; p4=ev.clientY;
+                el.style.top =(el.offsetTop -p2)+'px';
+                el.style.left=(el.offsetLeft-p1)+'px';
+            };
+            const up=()=>{ document.removeEventListener('mousemove',move); document.removeEventListener('mouseup',up); };
+            document.addEventListener('mousemove',move);
+            document.addEventListener('mouseup',  up);
+        });
+    }
+
+    /* ─────────────────────────────────────────
+       KANVAS FONI
+    ───────────────────────────────────────── */
+    function setCanvasBg(val){
+        stage.style.background=val;
+        if(val==='transparent'){
+            stage.style.backgroundImage='linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%)';
+            stage.style.backgroundSize='16px 16px';
+            stage.style.backgroundPosition='0 0,8px 8px';
+        } else {
+            stage.style.backgroundImage='';
+            stage.style.backgroundSize='';
+        }
+    }
+
+    /* ─────────────────────────────────────────
+       GRID
+    ───────────────────────────────────────── */
+    function toggleGrid(){
+        stage.style.background=stage.style.background.includes('radial-gradient')
+            ?'white':'radial-gradient(#ddd 1px,transparent 1px)';
+        stage.style.backgroundSize='20px 20px';
+    }
+
+    /* ─────────────────────────────────────────
+       MOCKUP
+    ───────────────────────────────────────── */
+    const mockupIds={tshirt:'mockLogoTshirt',card:'mockLogoCard',banner:'mockLogoBanner',mug:'mockLogoMug',bag:'mockLogoBag'};
+
+    function openMockup(){
+        document.getElementById('mockupOverlay').classList.add('open');
+        renderMockup();
+    }
+    function closeMockup(){ document.getElementById('mockupOverlay').classList.remove('open'); }
+    function switchMockup(scene,btn){
+        document.querySelectorAll('.mockup-tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.mockup-scene').forEach(s=>s.classList.remove('active'));
+        document.getElementById('mock-'+scene).classList.add('active');
+        renderMockup();
+    }
+    function renderMockup(){
+        const prevSel=selectedEl;
+        deselectAll();
+        html2canvas(stage,{scale:1,useCORS:true}).then(canvas=>{
+            const url=canvas.toDataURL('image/png');
+            Object.values(mockupIds).forEach(id=>{
+                const img=document.getElementById(id);
+                if(img) img.setAttribute('href',url);
+            });
+            if(prevSel){ selectEl(prevSel); }
+        });
+    }
+
+    /* ─────────────────────────────────────────
+       SAQLASH
+    ───────────────────────────────────────── */
+    function saveLogo(fmt){
+        const prevSel=selectedEl;
+        deselectAll();
+        html2canvas(stage,{scale:2}).then(canvas=>{
+            const a=document.createElement('a');
+            a.download=`ns-logo.${fmt}`;
+            a.href=canvas.toDataURL(`image/${fmt}`);
+            a.click();
+            if(prevSel) selectEl(prevSel);
+        });
+    }
+
+    function saveSVG(){
+        const prevSel=selectedEl;
+        deselectAll();
+        const w=stage.offsetWidth, h=stage.offsetHeight;
+        const bg=stage.style.background||'#ffffff';
+        html2canvas(stage,{scale:2,useCORS:true}).then(canvas=>{
+            const url=canvas.toDataURL('image/png');
+            const svg=`<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <title>N&amp;S Studio Logo</title>
+  <rect width="${w}" height="${h}" fill="${bg}"/>
+  <image href="${url}" x="0" y="0" width="${w}" height="${h}"/>
+</svg>`;
+            const blob=new Blob([svg],{type:'image/svg+xml'});
+            const link=document.createElement('a');
+            link.download='ns-logo.svg';
+            link.href=URL.createObjectURL(blob);
+            link.click();
+            URL.revokeObjectURL(link.href);
+            if(prevSel) selectEl(prevSel);
+        });
+    }
+</script>
+
+    <!-- ===== NS-SITE: SAHIFA TARJIMALARI + ORDER ===== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        window.NsRegisterPageTranslations && window.NsRegisterPageTranslations({
+            uz: {
+                orderBtnLabel: 'BUYURTMA BERISH',
+                orderTitle: 'Buyurtma Berish — Logo',
+                orderFirst: 'Ismingiz',
+                orderLast: 'Familiyangiz',
+                orderPhone: 'Telefon (+998...)',
+                orderCancel: 'Bekor',
+                orderSend: '📤 Yuborish',
+                orderSending: '⏳ Yuborilmoqda...',
+                orderOk: '✅ Buyurtma muvaffaqiyatli yuborildi!',
+                orderErr: '❌ Yuborilmadi. Serveringizni tekshiring.',
+                orderMissing: "⚠️ Ism, familiya va telefon raqamni to'ldiring!",
+            },
+            ru: {
+                orderBtnLabel: 'ОФОРМИТЬ ЗАКАЗ',
+                orderTitle: 'Оформить Заказ — Лого',
+                orderFirst: 'Ваше имя',
+                orderLast: 'Ваша фамилия',
+                orderPhone: 'Телефон (+998...)',
+                orderCancel: 'Отмена',
+                orderSend: '📤 Отправить',
+                orderSending: '⏳ Отправка...',
+                orderOk: '✅ Заказ успешно отправлен!',
+                orderErr: '❌ Не отправлено. Проверьте сервер.',
+                orderMissing: '⚠️ Заполните имя, фамилию и телефон!',
+            },
+            en: {
+                orderBtnLabel: 'PLACE ORDER',
+                orderTitle: 'Place Order — Logo',
+                orderFirst: 'First name',
+                orderLast: 'Last name',
+                orderPhone: 'Phone (+998...)',
+                orderCancel: 'Cancel',
+                orderSend: '📤 Send',
+                orderSending: '⏳ Sending...',
+                orderOk: '✅ Order sent successfully!',
+                orderErr: '❌ Failed to send. Check the server.',
+                orderMissing: '⚠️ Please fill name, last name and phone!',
+            }
+        });
+    });
+
+    async function sendLogoOrder() {
+        const lang = window.NsCurrentLang ? window.NsCurrentLang() : 'uz';
+        const pt = (window._NS_PAGE_T || {})[lang] || (window._NS_PAGE_T || {})['uz'] || {};
+        const firstName = document.getElementById('logoOrderFirst').value.trim();
+        const lastName  = document.getElementById('logoOrderLast').value.trim();
+        const phone     = document.getElementById('logoOrderPhone').value.trim();
+        const statusEl  = document.getElementById('logoOrderStatus');
+        if (!firstName || !lastName || !phone) {
+            statusEl.style.color = '#e74c3c';
+            statusEl.textContent = pt.orderMissing || "⚠️ Maydonlarni to'ldiring!";
+            return;
+        }
+        statusEl.style.color = '#aaa';
+        statusEl.textContent = pt.orderSending || '⏳ Yuborilmoqda...';
+        let photoBase64 = null;
+        try {
+            const stage = document.getElementById('logoStage');
+            const canvas = await html2canvas(stage, {scale:1, useCORS:true});
+            photoBase64 = canvas.toDataURL('image/jpeg', 0.85);
+        } catch(e) {}
+        try {
+            const res = await fetch('/api/telegram-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstName, lastName, phone,
+                    page: 'Logo Konstruktor',
+                    service: 'Logo Dizayn',
+                    message: 'Logo konstruktordan buyurtma',
+                    photoBase64
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok) {
+                statusEl.style.color = '#1D9E75';
+                statusEl.textContent = pt.orderOk || '✅ Yuborildi!';
+                setTimeout(() => document.getElementById('logoOrderModal').classList.remove('active'), 2000);
+            } else {
+                statusEl.style.color = '#e74c3c';
+                statusEl.textContent = pt.orderErr || '❌ Yuborilmadi.';
+            }
+        } catch(e) {
+            statusEl.style.color = '#e74c3c';
+            statusEl.textContent = pt.orderErr || '❌ Server bilan aloqa yo\'q.';
+        }
+    }
+
+    function openLogoOrder() {
+        document.getElementById('logoOrderModal').classList.add('active');
+        document.getElementById('logoOrderStatus').textContent = '';
+        document.getElementById('logoOrderFirst').value = '';
+        document.getElementById('logoOrderLast').value = '';
+        document.getElementById('logoOrderPhone').value = '';
+    }
+    function closeLogoOrder() {
+        document.getElementById('logoOrderModal').classList.remove('active');
+    }
+    </script>
+
+    <!-- Logo Order Modal -->
+    <div id="logoOrderModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:#16161f; border:1px solid rgba(0,242,255,0.3); border-radius:18px; padding:30px; width:380px; max-width:95vw; position:relative; color:#fff;">
+            <button onclick="closeLogoOrder()" style="position:absolute;top:10px;right:14px;background:none;border:none;color:#555;font-size:26px;cursor:pointer;">&times;</button>
+            <div data-i18n-page="orderTitle" style="font-family:Orbitron,sans-serif;color:#00f2ff;font-size:1.05rem;margin-bottom:18px;text-align:center;">📋 Buyurtma Berish — Logo</div>
+            <input type="text" id="logoOrderFirst" data-i18n-page-placeholder="orderFirst" placeholder="Ismingiz"          style="width:100%;background:#0d0d11;border:1px solid #333;color:#fff;padding:11px;border-radius:10px;margin-bottom:11px;box-sizing:border-box;">
+            <input type="text" id="logoOrderLast"  data-i18n-page-placeholder="orderLast"  placeholder="Familiyangiz"      style="width:100%;background:#0d0d11;border:1px solid #333;color:#fff;padding:11px;border-radius:10px;margin-bottom:11px;box-sizing:border-box;">
+            <input type="tel"  id="logoOrderPhone" data-i18n-page-placeholder="orderPhone" placeholder="Telefon (+998...)" style="width:100%;background:#0d0d11;border:1px solid #333;color:#fff;padding:11px;border-radius:10px;margin-bottom:15px;box-sizing:border-box;">
+            <div style="display:flex;gap:10px;">
+                <button onclick="closeLogoOrder()" data-i18n-page="orderCancel" style="flex:1;background:#2a2a35;color:#ccc;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;">Bekor</button>
+                <button onclick="sendLogoOrder()"  data-i18n-page="orderSend"   style="flex:1;background:#00f2ff;color:#0d0d11;border:none;padding:12px;border-radius:10px;font-weight:700;cursor:pointer;">📤 Yuborish</button>
+            </div>
+            <p id="logoOrderStatus" style="margin-top:12px;font-size:0.85rem;text-align:center;min-height:1.2em;color:#aaa;"></p>
+        </div>
+    </div>
+    <style>#logoOrderModal.active { display:flex !important; }</style>
+
+</body>
+</html>

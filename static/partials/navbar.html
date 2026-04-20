@@ -1,0 +1,32 @@
+<nav class="navbar">
+  <div class="logo-container">
+    <a href="/" class="logo-link-neon">
+      <img src="/static/logo.png" class="logo-img" alt="N&S Studio Logo" />
+      <span class="logo-text">N&S STUDIO</span>
+    </a>
+  </div>
+  <div class="nav-links">
+    <a href="/" id="lang-home" data-i18n="navHome">Asosiy</a>
+    <div class="dropdown-custom">
+      <a href="#" class="dropdown-trigger" id="lang-services-nav" data-i18n="navServices">Xizmatlar ▼</a>
+      <div class="dropdown-content">
+        <a href="/service-details" data-i18n="svcBanner">Banner</a>
+        <a href="/service-orakal" data-i18n="svcArakal">Arakal</a>
+        <a href="/service-taklifnoma" data-i18n="svcTaklifnoma">Taklifnoma</a>
+        <a href="/service-vizitka" data-i18n="svcVizitka">Vizitka</a>
+        <a href="/service-logo" data-i18n="svcLogo">Logo</a>
+        <a href="/service-bukva" data-i18n="svcBukva">Bukva</a>
+      </div>
+    </div>
+    <select
+      id="langSelect"
+      class="bg-dark text-white border-secondary rounded p-1 ms-2"
+      aria-label="Til"
+    >
+      <option value="uz">UZ</option>
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+    </select>
+    <a href="/register" class="btn-register ms-3" id="lang-register" data-i18n="navRegister">Ro'yxatdan o'tish</a>
+  </div>
+</nav>

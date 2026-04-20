@@ -1,0 +1,469 @@
+<!Doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>N&S STUDIO | Professional Poligrafiya</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Poppins:wght@300;500;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo-container">
+        <a href="/" class="logo-link-neon">
+          <img src="/static/logo.png" class="logo-img" alt="N&S Studio Logo" />
+          <span class="logo-text">N&S STUDIO</span>
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="/templates/index.html" id="lang-home" data-i18n="navHome">Asosiy</a>
+        <div class="dropdown-custom">
+          <a href="#" class="dropdown-trigger" id="lang-services-nav" data-i18n="navServices">Xizmatlar ▼</a>
+          <div class="dropdown-content">
+            <a href="/templates/service-details.html">Banner</a>
+            <a href="/templates/service-orakal.html">Arakal</a>
+            <a href="/templates/service-taklifnoma.html">Taklifnoma</a>
+            <a href="/templates/service-vizitka.html">Vizitka</a>
+            <a href="/templates/service-logo.html">Logo</a>
+            <a href="/templates/service-bukva.html">Bukva</a>
+          </div>
+        </div>
+        <select
+          id="langSelect"
+          class="bg-dark text-white border-secondary rounded p-1 ms-2"
+          aria-label="Til"
+        >
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <a href="/register" class="btn-register ms-3" id="lang-register" data-i18n="navRegister">Ro'yxatdan o'tish</a>
+      </div>
+    </nav>
+
+    <header class="hero-section" id="hero">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-6 col-md-7">
+            <div class="hero-content-box animate__animated animate__fadeInLeft">
+              <h1
+                class="hero-title"
+                data-i18n="heroTitle"
+                data-i18n-html="1"
+              >
+                SIZNING G'OYANGIZ — <br />
+                <span class="neon-highlight">BIZNING MUKAMMAL IJROMIZ</span>
+              </h1>
+              <p class="hero-desc" data-i18n="heroDesc">
+                Vizitkadan tortib ulkan bannerlargacha — har bir detalda aniqlik
+                va yorqinlik.
+              </p>
+              <div class="hero-action-btns">
+                <a
+                  href="https://t.me/Sam1r_017"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-neon-main"
+                  ><span data-i18n="btnOrder">BUYURTMA BERISH</span></a
+                >
+                <a href="#additional-services" class="btn-outline-custom ms-3"
+                  ><span data-i18n="btnServices">XIZMATLAR</span></a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-5">
+            <div
+              class="hero-graphic-box animate__animated animate__zoomIn"
+              id="scene"
+            >
+              <div class="floating-cards-container">
+                <div class="floating-card c-vizitka layer" data-depth="0.1">
+                  VIZITKA
+                </div>
+                <div class="floating-card c-banner layer" data-depth="0.2">
+                  BANNER
+                </div>
+                <div class="floating-card c-logo layer" data-depth="0.3">
+                  LOGO
+                </div>
+                <div class="floating-card c-flyer layer" data-depth="0.15">
+                  FLAYER
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="regOverlay" class="reg-overlay">
+      <div class="reg-panel">
+        <button class="close-reg" type="button" onclick="closeReg()">
+          &times;
+        </button>
+        <div id="regContent">
+          <h2 class="reg-title">Ro'yxatdan o'tish</h2>
+          <p class="reg-subtitle">N&S Studio platformasiga xush kelibsiz</p>
+
+          <form id="regForm" onsubmit="submitRegistration(event)">
+            <div class="input-row">
+              <input
+                type="text"
+                id="firstName"
+                placeholder="Ismingiz"
+                required
+              />
+              <input
+                type="text"
+                id="lastName"
+                placeholder="Familiyangiz"
+                required
+              />
+            </div>
+            <input
+              type="tel"
+              id="userPhone"
+              placeholder="Telefon raqamingiz (+998...)"
+              required
+            />
+            <input
+              type="text"
+              id="userAddress"
+              placeholder="Manzilingiz"
+              required
+            />
+            <input
+              type="email"
+              id="userEmail"
+              placeholder="Email manzilingiz"
+              required
+            />
+
+            <button type="submit" class="btn-reg-submit">
+              Ma'lumotlarni saqlash
+            </button>
+          </form>
+        </div>
+
+        <div id="profileContent" style="display: none">
+          <h2 class="reg-title">Siz tizimdasiz</h2>
+          <div id="userInfoDisplay" class="user-info-box"></div>
+          <button type="button" onclick="confirmLogout()" class="btn-logout">
+            Hisobdan chiqish va ma'lumotlarni o'chirish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section class="slider-section py-5">
+      <div class="container">
+        <h2
+          class="section-title text-center mb-5"
+          id="lang-portfolio-title"
+          data-i18n="portfolioTitle"
+          data-i18n-html="1"
+        >
+          ASOSIY <span class="highlight">ISH NAMUNALARI</span>
+        </h2>
+        <div
+          id="portfolioCarousel"
+          class="carousel slide carousel-fade custom-slider"
+          data-bs-ride="carousel"
+          data-bs-interval="3500"
+          data-bs-wrap="true"
+        >
+          <div class="carousel-indicators">
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="1"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="1" aria-label="2"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="2" aria-label="3"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="3" aria-label="4"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="4" aria-label="5"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="5" aria-label="6"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="6" aria-label="7"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="7" aria-label="8"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="8" aria-label="9"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="9" aria-label="10"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="10" aria-label="11"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="11" aria-label="12"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="12" aria-label="13"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="13" aria-label="14"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="14" aria-label="15"></button>
+            <button type="button" data-bs-target="#portfolioCarousel" data-bs-slide-to="15" aria-label="16"></button>
+          </div>
+          <div class="carousel-inner">
+            <!-- Rasm yo'llarini 1–16 slot uchun almashtiring (hozircha bitta namuna fayl ishlatilgan) -->
+            <div class="carousel-item active" data-bs-interval="3500">
+              <div class="slider-image-wrapper">
+                <img src="/static/bukva_images/photo_2025-10-25_19-23-21.jpg" class="d-block w-100" alt="Slide 1" />
+                <div class="slider-caption">
+                  <h3></h3>
+                  <p></p>
+                </div>
+              </div>
+            </div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/arakal_photo/12667461_0_0_3249_1828_1920x0_80_0_0_1ce546f8e60c7b7801c4afafad1b2530.jpg" class="d-block w-100" alt="Slide 2" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/banner_photo/0f29e0f5405e3547ab7b690450838835.jpg" class="d-block w-100" alt="Slide 3" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/bukva_images/photo_2024-07-23_15-28-33.jpg" class="d-block w-100" alt="Slide 4" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/logo_images/13d2e049a1c05a4ad4b5d2de26cb2fc1.jpg" class="d-block w-100" alt="Slide 5" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/taklifnoma_images/1.1.jpg" class="d-block w-100" alt="Slide 6" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/vizitka_images/05316278e9092968b43b253ae8d39af9.jpg" class="d-block w-100" alt="Slide 7" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/arakal_photo/081e2aa29c6a57fadd29dd49e2f523ff.jpg" class="d-block w-100" alt="Slide 8" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/banner_photo/2361e0fd7062d393cea79cf1716b2a51.jpg" class="d-block w-100" alt="Slide 9" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/bukva_images/photo_2024-10-23_23-07-26.jpg" class="d-block w-100" alt="Slide 10" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/logo_images/1d8aa006f1f7d986647e553ecfa5194d.jpg" class="d-block w-100" alt="Slide 11" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/vizitka_images/1cdc9d6bdc89cc88f551bf040963eb70.jpg" class="d-block w-100" alt="Slide 12" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/arakal_photo/29544186948501.5da8bdd2e1286.jpg" class="d-block w-100" alt="Slide 13" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/banner_photo/35b028782f7e55ba3f34b84ea5b24ac6.jpg" class="d-block w-100" alt="Slide 14" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/bukva_images/photo_2025-02-25_17-09-54.jpg" class="d-block w-100" alt="Slide 15" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+            <div class="carousel-item" data-bs-interval="3500"><div class="slider-image-wrapper"><img src="/static/logo_images/535c0ab2033004269c7b3c5991e7da46.jpg" class="d-block w-100" alt="Slide 16" /><div class="slider-caption"><h3></h3><p></p></div></div></div>
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#portfolioCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Oldingi</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#portfolioCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Keyingi</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="additional-services py-5" id="additional-services">
+      <div class="container">
+        <h2
+          class="section-title text-center mb-5"
+          data-i18n="officeTitle"
+          data-i18n-html="1"
+        >
+          OFIS VA <span class="highlight">TEZKOR XIZMATLAR</span>
+        </h2>
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="service-card">
+              <div class="service-icon">🖨️</div>
+              <h4 data-i18n="office1h">Kserokopiya va Chop Etish</h4>
+              <p data-i18n="office1p">
+                A4, A3 formatlarda rangli va oq-qora sifatli nusxalash hamda chop
+                etish.
+              </p>
+              <div class="card-btns mt-auto pt-3">
+                <a href="tel:+998979247221" class="btn-call" data-i18n="call"
+                  >Hoziroq qo'ng'iroq qiling</a
+                >
+                <a href="https://yandex.uz/maps/?ll=67.014144%2C39.594810&mode=whatshere&whatshere%5Bpoint%5D=67.014147%2C39.594835&whatshere%5Bzoom%5D=20.81&z=20.81" target="_blank" rel="noopener noreferrer" class="btn-visit" data-i18n="visit"
+                  >Do'konga tashrif buyuring</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="service-card">
+              <div class="service-icon">📚</div>
+              <h4 data-i18n="office2h">Kitob va Broshyura</h4>
+              <p data-i18n="office2p">
+                Hujjatlarni kitob holiga keltirish, prujinali va qattiq
+                muqovalash.
+              </p>
+              <div class="card-btns mt-auto pt-3">
+                <a href="tel:+998979247221" class="btn-call" data-i18n="call"
+                  >Hoziroq qo'ng'iroq qiling</a
+                >
+                <a href="https://yandex.uz/maps/?ll=67.014144%2C39.594810&mode=whatshere&whatshere%5Bpoint%5D=67.014147%2C39.594835&whatshere%5Bzoom%5D=20.81&z=20.81" target="_blank" rel="noopener noreferrer" class="btn-visit" data-i18n="visit"
+                  >Do'konga tashrif buyuring</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="service-card">
+              <div class="service-icon">📄</div>
+              <h4 data-i18n="office3h">Hujjatlar bilan ishlash</h4>
+              <p data-i18n="office3p">
+                Obyektivka, ma'lumotnomalar va professional rezyume (CV)
+                tayyorlash.
+              </p>
+              <div class="card-btns mt-auto pt-3">
+                <a href="tel:+998979247221" class="btn-call" data-i18n="call"
+                  >Hoziroq qo'ng'iroq qiling</a
+                >
+                <a href="https://yandex.uz/maps/?ll=67.014144%2C39.594810&mode=whatshere&whatshere%5Bpoint%5D=67.014147%2C39.594835&whatshere%5Bzoom%5D=20.81&z=20.81" target="_blank" rel="noopener noreferrer" class="btn-visit" data-i18n="visit"
+                  >Do'konga tashrif buyuring</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="service-card">
+              <div class="service-icon">💾</div>
+              <h4 data-i18n="office4h">PDF va Skanerlash</h4>
+              <p data-i18n="office4p">
+                Qog'oz hujjatlarni yuqori sifatda skanerlash va PDF formatiga
+                o'tkazish.
+              </p>
+              <div class="card-btns mt-auto pt-3">
+                <a href="tel:+998979247221" class="btn-call" data-i18n="call"
+                  >Hoziroq qo'ng'iroq qiling</a
+                >
+                <a href="https://yandex.uz/maps/?ll=67.014144%2C39.594810&mode=whatshere&whatshere%5Bpoint%5D=67.014147%2C39.594835&whatshere%5Bzoom%5D=20.81&z=20.81" target="_blank" rel="noopener noreferrer" class="btn-visit" data-i18n="visit"
+                  >Do'konga tashrif buyuring</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="service-card">
+              <div class="service-icon">📸</div>
+              <h4 data-i18n="office5h">Hujjat uchun rasm</h4>
+              <p data-i18n="office5p">
+                3x4 va boshqa o'lchamdagi rasmlarga lahzali tushirish va chop
+                etish.
+              </p>
+              <div class="card-btns mt-auto pt-3">
+                <a href="tel:+998979247221" class="btn-call" data-i18n="call"
+                  >Hoziroq qo'ng'iroq qiling</a
+                >
+                <a href="https://t.me/Sam1r_017" target="_blank" rel="noopener noreferrer" class="btn-visit" data-i18n="visit"
+                  >Do'konga tashrif buyuring</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="service-card">
+              <div class="service-icon">📑</div>
+              <h4 data-i18n="office6h">Ma'lumotlar bazasi</h4>
+              <p data-i18n="office6p">
+                Xodimlar ro'yxati va boshqa turdagi murakkab jadvallarni
+                shakllantirish.
+              </p>
+              <div class="card-btns mt-auto pt-3">
+                <a href="tel:+998979247221" class="btn-call" data-i18n="call"
+                  >Hoziroq qo'ng'iroq qiling</a
+                >
+                <a href="https://t.me/Sam1r_017" target="_blank" rel="noopener noreferrer" class="btn-visit" data-i18n="visit"
+                  >Do'konga tashrif buyuring</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="ns-footer-root"></div>
+
+    <script src="/static/ns-site.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      window.addEventListener("ns:layout-ready", function () {
+        var el = document.getElementById("portfolioCarousel");
+        if (el && window.bootstrap && window.bootstrap.Carousel) {
+          window.bootstrap.Carousel.getOrCreateInstance(el, {
+            interval: 3500,
+            ride: "carousel",
+            wrap: true,
+          });
+        }
+        var regLink = document.getElementById("lang-register");
+        if (regLink) {
+          regLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            openRegistration();
+          });
+        }
+      });
+      window.addEventListener("ns:langchange", function () {
+        if (window.NsApplyTranslations) window.NsApplyTranslations();
+      });
+
+      function openRegistration() {
+        document.getElementById("regOverlay").classList.add("active");
+        checkUserStatus();
+      }
+
+      function closeReg() {
+        document.getElementById("regOverlay").classList.remove("active");
+      }
+
+      async function submitRegistration(event) {
+        event.preventDefault();
+        var userData = {
+          firstName: document.getElementById("firstName").value,
+          lastName: document.getElementById("lastName").value,
+          phone: document.getElementById("userPhone").value,
+          address: document.getElementById("userAddress").value,
+          email: document.getElementById("userEmail").value,
+        };
+        var response = await fetch("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(userData),
+        });
+        if (response.ok) {
+          localStorage.setItem("ns_user", JSON.stringify(userData));
+          checkUserStatus();
+          alert("Ma'lumotlar serverda saqlandi!");
+        } else {
+          alert("Saqlashda xatolik. Qayta urinib ko'ring.");
+        }
+      }
+
+      function checkUserStatus() {
+        var raw = localStorage.getItem("ns_user");
+        var user = null;
+        try {
+          user = raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          user = null;
+        }
+        if (user) {
+          document.getElementById("regForm").parentElement.style.display =
+            "none";
+          document.getElementById("profileContent").style.display = "block";
+          document.getElementById("userInfoDisplay").innerHTML =
+            "<b>Ism:</b> " +
+            user.firstName +
+            " " +
+            user.lastName +
+            "<br><b>Tel:</b> " +
+            user.phone +
+            "<br><b>Email:</b> " +
+            user.email +
+            "<br><b>Manzil:</b> " +
+            user.address;
+        } else {
+          document.getElementById("regForm").parentElement.style.display =
+            "block";
+          document.getElementById("profileContent").style.display = "none";
+        }
+      }
+
+      async function confirmLogout() {
+        if (
+          confirm(
+            "Hisobdan chiqishni tasdiqlaysizmi? Barcha ma'lumotlaringiz serverdan o'chiriladi.",
+          )
+        ) {
+          await fetch("/api/logout", { method: "DELETE" });
+          localStorage.removeItem("ns_user");
+          checkUserStatus();
+          alert("Ma'lumotlar o'chirildi.");
+        }
+      }
+    </script>
+    <script src="/static/script.js"></script>
+  </body>
+</html>

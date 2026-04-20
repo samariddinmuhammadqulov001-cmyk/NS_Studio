@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N&S STUDIO | Advanced Arakal Editor</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+
+    <style>
+        :root { --neon: #00f2ff; --bg: #0d0d11; --panel: #16161d; --accent: #ff007a; }
+        body { background-color: var(--bg); color: white; font-family: 'Poppins', sans-serif; overflow-x: hidden; margin: 0; }
+
+        /* NAVBAR */
+        .ns-navbar { background: rgba(13, 13, 17, 0.98); border-bottom: 1px solid rgba(0, 242, 255, 0.1); padding: 10px 0; position: sticky; top: 0; z-index: 1050; }
+        .nav-logo-text { font-family: 'Orbitron'; color: var(--neon); font-size: 20px; font-weight: 700; text-decoration: none; }
+        .nav-link-custom { color: #fff; text-decoration: none; margin: 0 15px; font-size: 14px; position: relative; padding: 5px 0; transition: 0.3s; }
+        .nav-link-custom:hover { color: var(--neon); }
+        .nav-link-custom::after { content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0; background-color: var(--neon); box-shadow: 0 0 10px var(--neon); transition: 0.3s; }
+        .nav-link-custom:hover::after { width: 100%; }
+
+        /* BOSHQARUV PANELI TUGMALARI EFFEKTI */
+        .control-panel { background: var(--panel); border-radius: 20px; padding: 25px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        /* Tugmalar uchun umumiy hover effekti */
+        .upload-zone, .btn-outline-info, .btn-info, .btn-danger {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--neon) !important;
+            color: var(--neon) !important;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+            transform: translateY(-3px);
+            background: rgba(0, 242, 255, 0.05);
+        }
+
+        .btn-outline-info:hover {
+            background: var(--neon) !important;
+            color: #000 !important;
+            box-shadow: 0 0 20px var(--neon);
+            transform: scale(1.02);
+        }
+
+        .btn-info:hover {
+            box-shadow: 0 0 25px var(--neon);
+            transform: scale(1.03);
+            letter-spacing: 1px;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 0 20px #ff4757;
+            transform: translateY(-2px);
+        }
+
+        /* EDITOR QISMI */
+        #editor-wrapper { background: #1a1a1a; border-radius: 20px; border: 2px solid #333; position: relative; width: fit-content; margin: auto; transition: 0.5s; }
+        #editor-wrapper:hover { border-color: #444; }
+
+        /* KUCHAYTIRILGAN SLAYDER DIZAYNI */
+        .slider-section { 
+            padding: 80px 0; 
+            background: linear-gradient(180deg, var(--bg) 0%, #111118 50%, var(--bg) 100%);
+            position: relative;
+        }
+        .slider-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .slider-line { flex-grow: 1; height: 1px; background: linear-gradient(90deg, var(--neon), transparent); }
+
+        .slider-container { overflow: hidden; padding: 20px 0; mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent); }
+        .slider-track { display: flex; width: calc(300px * 24); animation: scroll 30s linear infinite; }
+        
+        .slide { 
+            width: 300px; 
+            height: 200px; 
+            padding: 15px; 
+            perspective: 1000px;
+        }
+        .slide-content {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(255,255,255,0.05);
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+        .slide img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; filter: saturate(0.8); }
+        
+        /* Slayder Hover Animation */
+        .slide-content:hover {
+            border-color: var(--neon);
+            transform: rotateY(-10deg) translateY(-10px);
+            box-shadow: -10px 10px 20px rgba(0, 242, 255, 0.2);
+        }
+        .slide-content:hover img { transform: scale(1.1); filter: saturate(1.2); }
+        
+        .slide-overlay {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to top, rgba(0,242,255,0.8), transparent);
+            transition: 0.4s;
+            color: #000;
+            font-weight: 600;
+            font-size: 12px;
+            text-align: center;
+        }
+        .slide-content:hover .slide-overlay { bottom: 0; }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-300px * 12)); }
+        }
+
+        /* FOOTER */
+        .ns-footer { background: #09090c; border-top: 1px solid #222; padding: 50px 0 20px; }
+        .footer-title { font-family: 'Orbitron'; color: #fff; margin-bottom: 20px; font-size: 16px; }
+
+        /* ASOSIY TOOL STIL */
+        .tool-label { font-size: 11px; color: #666; margin-top: 15px; display: block; text-transform: uppercase; letter-spacing: 1px; }
+        .hidden-tool { display: none; }
+        .delete-btn { position: absolute; display: none; background: #ff4757; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; z-index: 1001; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+      <div class="logo-container">
+        <a href="/" class="logo-link-neon">
+          <img src="/static/logo.png" class="logo-img" alt="N&S Studio Logo" />
+          <span class="logo-text">N&S STUDIO</span>
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="/templates/index.html" id="lang-home" data-i18n="navHome">Asosiy</a>
+        <div class="dropdown-custom">
+          <a href="#" class="dropdown-trigger" id="lang-services-nav" data-i18n="navServices">Xizmatlar ▼</a>
+          <div class="dropdown-content">
+            <a href="/templates/service-details.html">Banner</a>
+            <a href="/templates/service-orakal.html">Arakal</a>
+            <a href="/templates/service-taklifnoma.html">Taklifnoma</a>
+            <a href="/templates/service-vizitka.html">Vizitka</a>
+            <a href="/templates/service-logo.html">Logo</a>
+            <a href="/templates/service-bukva.html">Bukva</a>
+          </div>
+        </div>
+        <select
+          id="langSelect"
+          class="bg-dark text-white border-secondary rounded p-1 ms-2"
+          aria-label="Til"
+        >
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <a href="/templates/register.html" class="btn-register ms-3" id="lang-register" data-i18n="navRegister">Ro'yxatdan o'tish</a>
+      </div>
+    </nav>
+
+<div class="container-fluid p-4">
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-8">
+            <h4 class="mb-4" style="font-family:'Orbitron'; font-size: 18px;">PRO <span style="color:var(--neon)">TRANSFORM</span> EDITOR</h4>
+            <div id="editor-wrapper">
+                <button id="absDeleteBtn" class="delete-btn">×</button>
+                <canvas id="mainCanvas" width="850" height="520"></canvas>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="control-panel">
+                <div class="upload-zone mb-3 p-3 text-center border rounded-3" onclick="document.getElementById('bgInput').click()" style="border: 1px dashed #444; cursor:pointer;">
+                    <i class="fas fa-image mb-2"></i><br>Fon yuklash
+                </div>
+                <input type="file" id="bgInput" hidden onchange="loadBackground(event)">
+                
+                <div class="upload-zone mb-3 p-3 text-center border rounded-3" onclick="document.getElementById('bannerInput').click()" style="border: 1px dashed #444; cursor:pointer;">
+                    <i class="fas fa-paint-brush mb-2"></i><br>Banner yuklash
+                </div>
+                <input type="file" id="bannerInput" hidden onchange="loadBanner(event)">
+                
+                <button class="btn btn-outline-info w-100 mb-4 btn-sm py-2" onclick="addText()">+ Matn qo'shish</button>
+
+                <div id="activeTools" class="hidden-tool">
+                    <div id="bannerOnly">
+                        <label class="tool-label">Burchaklarni yumshatish</label>
+                        <input type="range" class="form-range" id="radiusRange" min="0" max="150" value="0" oninput="updateStyle()">
+                    </div>
+                    <div id="textOnly">
+                        <label class="tool-label">Shriftni tanlang</label>
+                        <select id="fontFamily" class="form-select form-select-sm bg-dark text-white mb-2" onchange="updateStyle()">
+                            <option value="Poppins">Poppins</option>
+                            <option value="Orbitron">Orbitron</option>
+                        </select>
+                        <input type="color" id="textColor" class="form-control form-control-color w-100 mb-2" oninput="updateStyle()">
+                    </div>
+                    <label class="tool-label">Shaffoflik</label>
+                    <input type="range" class="form-range" id="opacityRange" min="0.1" max="1" step="0.1" value="1" oninput="updateStyle()">
+                    <button class="btn btn-danger w-100 mt-3 btn-sm py-2" onclick="deleteObject()">O'CHIRISH</button>
+                </div>
+                
+                <button class="btn btn-info w-100 mt-4 py-3 fw-bold text-uppercase" style="background:var(--neon); color:#000; border:none; border-radius:15px; font-family:'Orbitron'; font-size:14px;" onclick="openModal()" data-i18n="aklOrder">BUYURTMA BERISH</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slider-section">
+    <div class="container">
+        <div class="slider-title-wrapper">
+            <h5 style="font-family:'Orbitron'; font-size:16px; color:var(--neon); margin:0; white-space:nowrap;" data-i18n="aklWorks">BIZNING ISHLARIMIZ</h5>
+            <div class="slider-line"></div>
+        </div>
+    </div>
+    <div class="slider-container">
+        <div class="slider-track" id="sliderTrack">
+            </div>
+    </div>
+</div>
+
+<div id="ns-footer-root"></div>
+
+<script src="/static/ns-site.js"></script>
+<script>
+    // Kuchaytirilgan slayder uchun rasmlar
+    const track = document.getElementById('sliderTrack');
+    const works = [
+        { img: "/static/arakal_photo/12667461_0_0_3249_1828_1920x0_80_0_0_1ce546f8e60c7b7801c4afafad1b2530.jpg", title: 'BANNER DESIGN' },
+        { img: "/static/arakal_photo/1a7058576c03a7552b376bd5be29e4a5.jpg", title: 'ARAKAL PRINT' },
+        { img: "/static/arakal_photo/29544186948501.5da8bdd2e1286.jpg", title: 'LOGO BRANDING' },
+        { img: "/static/arakal_photo/317.jpg", title: 'VIZITKA PRO' },
+        { img: "/static/arakal_photo/48cea8c4925835a536ad19780d110ae9.jpg", title: 'OUTDOOR ADS' },
+        { img: "/static/arakal_photo/6-22.jpg", title: 'SOCIAL MEDIA' },
+        { img: "/static/arakal_photo/679fe285188b4c3709f44f01590cd8ef.jpg", title: '3D MODELING' },
+        { img: "/static/arakal_photo/7c93f048515837.589a32344e0dc.jpg", title: 'MINIMAL LOGO' },
+        { img: "/static/arakal_photo/8d6f82aac43605130e326dcc3e7b6059.jpg", title: 'FLYER DESIGN' },
+        { img: "/static/arakal_photo/ACAAIACEze_OEa_inksystem.biz.jpg", title: 'UI/UX DESIGN' },
+        { img: "/static/arakal_photo/SCZARQDSGBEEVMRWP7VSKOAGYI.jpg", title: 'POSTER ART' },
+        { img: "/static/arakal_photo/da43f054400067.595a49071c34f.jpg", title: 'ST STUDIO' }
+    ];
+
+    function openModal() {
+        if (typeof NsOpenOrderModal === "function") {
+            NsOpenOrderModal({ page: "Arakal konstruktor", service: "Arakal" });
+        }
+    }
+    
+    [...works, ...works].forEach(work => {
+        const div = document.createElement('div');
+        div.className = 'slide';
+        div.innerHTML = `
+            <div class="slide-content">
+                <img src="${work.img}" alt="Work">
+                <div class="slide-overlay">${work.title}</div>
+            </div>`;
+        track.appendChild(div);
+    });
+
+    // Editor funksiyalari (O'zgarishsiz)
+    const canvas = new fabric.Canvas('mainCanvas');
+    const delBtn = document.getElementById('absDeleteBtn');
+
+    function positionBtn() {
+        const obj = canvas.getActiveObject();
+        if (!obj) return;
+        const rect = obj.getBoundingRect();
+        delBtn.style.display = 'block';
+        delBtn.style.left = (rect.left + rect.width - 10) + 'px';
+        delBtn.style.top = (rect.top - 10) + 'px';
+    }
+
+    canvas.on('object:moving', positionBtn);
+    canvas.on('object:scaling', positionBtn);
+    canvas.on('selection:created', (e) => { positionBtn(); showTools(); });
+    canvas.on('selection:cleared', () => { delBtn.style.display = 'none'; document.getElementById('activeTools').className = 'hidden-tool'; });
+
+    function loadBackground(e) {
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            fabric.Image.fromURL(f.target.result, (img) => {
+                canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas), {
+                    scaleX: canvas.width / img.width, scaleY: canvas.height / img.height
+                });
+            });
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+
+    function loadBanner(e) {
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            fabric.Image.fromURL(f.target.result, (img) => {
+                img.scaleToWidth(200); img.set({ left: 100, top: 100, cornerColor: '#00f2ff' });
+                canvas.add(img); canvas.setActiveObject(img);
+            });
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+
+    function addText() {
+        const t = new fabric.IText('N&S STUDIO', { left: 150, top: 150, fontFamily: 'Poppins', fill: '#00f2ff', fontSize: 30 });
+        canvas.add(t); canvas.setActiveObject(t);
+    }
+
+    function updateStyle() {
+        const obj = canvas.getActiveObject();
+        if (!obj) return;
+        obj.set('opacity', parseFloat(document.getElementById('opacityRange').value));
+        if (obj.type === 'i-text') {
+            obj.set({ fill: document.getElementById('textColor').value, fontFamily: document.getElementById('fontFamily').value });
+        } else if (obj.type === 'image') {
+            const r = parseInt(document.getElementById('radiusRange').value);
+            obj.set('clipPath', new fabric.Rect({ width: obj.width, height: obj.height, rx: r, ry: r, originX: 'center', originY: 'center' }));
+        }
+        canvas.renderAll(); positionBtn();
+    }
+
+    function showTools() {
+        const obj = canvas.getActiveObject();
+        document.getElementById('activeTools').className = '';
+        document.getElementById('bannerOnly').style.display = (obj.type === 'image') ? 'block' : 'none';
+        document.getElementById('textOnly').style.display = (obj.type === 'i-text') ? 'block' : 'none';
+    }
+
+    function deleteObject() { canvas.remove(canvas.getActiveObject()); delBtn.style.display = 'none'; }
+    delBtn.onclick = deleteObject;
+</script>
+
+    <!-- ===== NS-SITE: SAHIFA TARJIMALARI ===== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        window.NsRegisterPageTranslations && window.NsRegisterPageTranslations({
+            uz: {
+                orderBtn: 'BUYURTMA BERISH',
+                bgLabel: 'Fon rasmi:',
+                bannerLabel: 'Reklama rasmi (Banner):',
+                orderModalFirst: 'Ismingiz',
+                orderModalLast: 'Familiyangiz',
+                orderModalPhone: 'Telefon (+998...)',
+                orderModalCancel: 'Bekor',
+                orderModalSend: '📤 Yuborish',
+                orderModalTitle: '📋 Buyurtma — Arakal',
+            },
+            ru: {
+                orderBtn: 'ОФОРМИТЬ ЗАКАЗ',
+                bgLabel: 'Фоновое изображение:',
+                bannerLabel: 'Рекламное изображение (Баннер):',
+                orderModalFirst: 'Ваше имя',
+                orderModalLast: 'Фамилия',
+                orderModalPhone: 'Телефон (+998...)',
+                orderModalCancel: 'Отмена',
+                orderModalSend: '📤 Отправить',
+                orderModalTitle: '📋 Заказ — Оракал',
+            },
+            en: {
+                orderBtn: 'PLACE ORDER',
+                bgLabel: 'Background image:',
+                bannerLabel: 'Ad image (Banner):',
+                orderModalFirst: 'First name',
+                orderModalLast: 'Last name',
+                orderModalPhone: 'Phone (+998...)',
+                orderModalCancel: 'Cancel',
+                orderModalSend: '📤 Send',
+                orderModalTitle: '📋 Order — Orakal',
+            }
+        });
+    });
+    </script>
+
+</body>
+</html>

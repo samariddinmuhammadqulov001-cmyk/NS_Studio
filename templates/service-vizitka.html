@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>N&S Studio Pro | Vizitka Konstruktori</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --neon: #00f2ff; --bg: #0d0d11; --panel: #16161f; --tabs: #111116; }
+
+        /* Body: flex column, to'liq balandlik, overflow yo'q */
+        body {
+            background: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Navbar: o'z joyida qotib turadi */
+        .ns-navbar {
+            background: rgba(13, 13, 17, 0.98);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+            padding: 10px 0;
+            z-index: 1050;
+            flex-shrink: 0;
+        }
+        .nav-logo-text { font-family: 'Orbitron'; color: var(--neon); font-size: 20px; font-weight: 700; text-decoration: none; }
+        .nav-link-custom { color: #fff; text-decoration: none; margin: 0 15px; font-size: 14px; position: relative; padding: 5px 0; transition: 0.3s; }
+        .nav-link-custom:hover { color: var(--neon); }
+        .nav-link-custom::after { content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0; background-color: var(--neon); box-shadow: 0 0 10px var(--neon); transition: 0.3s; }
+        .nav-link-custom:hover::after { width: 100%; }
+
+        /* Main layout: navbar va footerdan qolgan bo'sh joy */
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Preview side: faqat o'z ichini scroll qiladi, footerga ta'sir yo'q */
+        .preview-side {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: #08080c;
+            position: relative;
+            overflow-y: auto;
+            padding-top: 30px;
+        }
+
+        /* Footer: main-layout dan tashqarida, o'z scroll'i bilan */
+        .footer-wrapper {
+            flex-shrink: 0;
+            overflow-y: auto;
+            max-height: 280px;
+            border-top: 1px solid #222;
+        }
+
+        #canvasWrapper {
+            perspective: 2000px;
+            width: 720px; height: 400px;
+            flex-shrink: 0;
+        }
+        .card-inner {
+            position: relative; width: 100%; height: 100%;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .is-flipped { transform: rotateY(180deg); }
+
+        #visitCard, #visitCardBack {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; background: white;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.7); border-radius: 4px;
+            overflow: hidden;
+        }
+        #visitCardBack { transform: rotateY(180deg); }
+
+        .side-switcher { margin-bottom: 20px; margin-top: 10px; display: flex; gap: 10px; background: var(--tabs); padding: 5px; border-radius: 30px; border: 1px solid #333; z-index: 10; flex-shrink: 0; }
+        .side-btn { padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.3s; }
+        .side-btn.active { background: var(--neon); color: black; }
+
+        .canvas-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; }
+
+        .control-panel { width: 380px; background: var(--panel); border-left: 1px solid #2a2a35; display: flex; flex-direction: column; z-index: 20; }
+        .panel-tabs { display: flex; background: var(--tabs); padding: 15px; gap: 10px; border-bottom: 1px solid #2a2a35; }
+        .tab-btn { flex: 1; padding: 12px; background: transparent; border: 1px solid #333; color: #888; border-radius: 30px; font-weight: 600; text-align: center; cursor: pointer; }
+        .tab-btn.active { background: #007bff; color: white; border-color: #007bff; }
+
+        .tab-content { padding: 25px; flex: 1; overflow-y: auto; display: none; }
+        .tab-content.active { display: block; }
+
+        .section-label { color: var(--neon); font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; display: block; border-left: 3px solid var(--neon); padding-left: 10px; }
+        .input-dark { width: 100%; background: #22222b; border: 1px solid #333; color: white; padding: 12px; border-radius: 10px; margin-bottom: 15px; box-sizing: border-box; }
+        .btn-action { width: 100%; background: var(--neon); color: black; border: none; padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer; margin-bottom: 10px; }
+
+        .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .icon-item { background: #22222b; padding: 10px; text-align: center; border-radius: 8px; cursor: pointer; border: 1px solid #333; transition: 0.3s; color: white; }
+        .icon-item:hover { border-color: var(--neon); color: var(--neon); }
+
+        .floating-settings { display: none; background: #1a1a24; padding: 15px; border-radius: 12px; margin-top: 10px; border: 1px solid #333; }
+        .popup-label { font-size: 12px; margin-bottom: 5px; display: block; color: #aaa; }
+        .range-slider { width: 100%; accent-color: var(--neon); margin-bottom: 15px; }
+
+        .draggable { position: absolute; cursor: move; z-index: 5; user-select: none; border: 1px dashed transparent; padding: 2px; }
+        .draggable.active { border-color: var(--neon); }
+        .resizer { width: 10px; height: 10px; background: white; border: 1px solid #333; position: absolute; display: none; border-radius: 50%; }
+        .draggable.active .resizer { display: block; }
+
+        .nw { top: -6px; left: -6px; cursor: nw-resize; } .ne { top: -6px; right: -6px; cursor: ne-resize; }
+        .sw { bottom: -6px; left: -6px; cursor: sw-resize; } .se { bottom: -6px; right: -6px; cursor: se-resize; }
+        .n { top: -6px; left: 50%; transform: translateX(-50%); cursor: n-resize; } .s { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: s-resize; }
+        .w { top: 50%; left: -6px; transform: translateY(-50%); cursor: w-resize; } .e { top: 50%; right: -6px; transform: translateY(-50%); cursor: e-resize; }
+
+        /* Footer */
+        .footer-section { background: #09090c; padding: 30px 0 15px; margin: 0; }
+        .footer-logo { font-family: "Orbitron", sans-serif; color: #fff; font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+        .footer-about { color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 15px; }
+        .social-links a { color: #378ADD; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 4px; }
+        .social-links a:hover { color: var(--neon); }
+        .footer-section h4 { color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 15px; }
+        .footer-links { list-style: disc; padding-left: 20px; margin: 0; }
+        .footer-links li { margin-bottom: 8px; }
+        .footer-links a { color: #378ADD; text-decoration: none; font-size: 14px; }
+        .footer-links a:hover { color: var(--neon); }
+        .footer-section p { color: #ccc; font-size: 14px; margin-bottom: 10px; }
+        .footer-hr { border-color: #333; margin: 20px 0 10px; }
+        .copyright { color: #666; font-size: 13px; }
+
+        /* Buyurtma tugmasi */
+        .btn-order {
+            width: 100%;
+            background: linear-gradient(135deg, #00f2ff, #0077ff);
+            color: black;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+        .btn-order:hover { opacity: 0.9; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #16161f;
+            border: 1px solid #2a2a35;
+            border-radius: 16px;
+            padding: 30px;
+            width: 380px;
+            max-width: 95vw;
+        }
+        .modal-title { font-size: 18px; font-weight: 700; color: var(--neon); margin-bottom: 20px; font-family: 'Orbitron'; }
+        .modal-input { width: 100%; background: #22222b; border: 1px solid #333; color: white; padding: 12px; border-radius: 10px; margin-bottom: 15px; box-sizing: border-box; font-size: 14px; }
+        .modal-input:focus { outline: none; border-color: var(--neon); }
+        .modal-btns { display: flex; gap: 10px; }
+        .btn-send { flex: 1; background: var(--neon); color: black; border: none; padding: 13px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { flex: 1; background: #2a2a35; color: #aaa; border: none; padding: 13px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .modal-status { margin-top: 12px; font-size: 13px; text-align: center; min-height: 20px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+      <div class="logo-container">
+        <a href="/" class="logo-link-neon">
+          <img src="/static/logo.png" class="logo-img" alt="N&S Studio Logo" />
+          <span class="logo-text">N&S STUDIO</span>
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="/templates/index.html" id="lang-home" data-i18n="navHome">Asosiy</a>
+        <div class="dropdown-custom">
+          <a href="#" class="dropdown-trigger" id="lang-services-nav" data-i18n="navServices">Xizmatlar ▼</a>
+          <div class="dropdown-content">
+            <a href="/templates/service-details.html">Banner</a>
+            <a href="/templates/service-orakal.html">Arakal</a>
+            <a href="/templates/service-taklifnoma.html">Taklifnoma</a>
+            <a href="/templates/service-vizitka.html">Vizitka</a>
+            <a href="/templates/service-logo.html">Logo</a>
+            <a href="/templates/service-bukva.html">Bukva</a>
+          </div>
+        </div>
+        <select
+          id="langSelect"
+          class="bg-dark text-white border-secondary rounded p-1 ms-2"
+          aria-label="Til"
+        >
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <a href="//register" class="btn-register ms-3" id="lang-register" data-i18n="navRegister">Ro'yxatdan o'tish</a>
+      </div>
+    </nav>
+    <!-- Main layout: faqat preview + panel, footer bu yerda yo'q -->
+    <div class="main-layout">
+        <div class="preview-side">
+            <div class="side-switcher">
+                <div id="btnFront" class="side-btn active" onclick="switchSide('front')" data-i18n="vzkFront">OLD TOMON</div>
+                <div id="btnBack" class="side-btn" onclick="switchSide('back')" data-i18n="vzkBack">ORQA TOMON</div>
+            </div>
+
+            <div id="canvasWrapper">
+                <div class="card-inner" id="cardInner">
+                    <div id="visitCard" onclick="deselectAll()">
+                        <img src="" id="mainBg" class="canvas-bg" style="display: none;">
+                    </div>
+                    <div id="visitCardBack" onclick="deselectAll()">
+                        <img src="" id="mainBgBack" class="canvas-bg" style="display: none;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 30px; flex-shrink: 0;">
+                <button class="btn-action" style="width: 150px;" onclick="downloadVizitka('png')">📥 PNG</button>
+                <button class="btn-action" style="width: 150px; background: #ffc107;" onclick="downloadVizitka('jpeg')">📥 JPEG</button>
+            </div>
+
+        </div>
+
+        <div class="control-panel">
+            <div class="panel-tabs">
+                <div class="tab-btn active" onclick="switchTab('tabOlcham', this)" data-i18n="vzkTabSize">O'lcham</div>
+                <div class="tab-btn" onclick="switchTab('tabKontent', this)" data-i18n="vzkTabContent">Kontent</div>
+            </div>
+
+            <div id="tabOlcham" class="tab-content active">
+                <span class="section-label" data-i18n="vzkSecBg">Fon Sozlamalari</span>
+                <div class="color-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 15px;">
+                    <div style="height:35px; border-radius:8px; cursor:pointer; background:white; border:1px solid #333;" onclick="changeBgColor('#fff')"></div>
+                    <div style="height:35px; border-radius:8px; cursor:pointer; background:black;" onclick="changeBgColor('#000')"></div>
+                    <div style="height:35px; border-radius:8px; cursor:pointer; background:#e74c3c;" onclick="changeBgColor('#e74c3c')"></div>
+                    <div style="height:35px; border-radius:8px; cursor:pointer; background:#3498db;" onclick="changeBgColor('#3498db')"></div>
+                    <div style="height:35px; border-radius:8px; cursor:pointer; background:#1a1a24;" onclick="changeBgColor('#1a1a24')"></div>
+                </div>
+                <input type="file" accept="image/*" class="input-dark" onchange="loadBg(event)">
+                <div id="bgPopup" class="floating-settings">
+                    <span class="popup-label">Zoom:</span>
+                    <input type="range" class="range-slider" min="100" max="250" value="100" oninput="applyBgStyle('scale', this.value)">
+                    <span class="popup-label">Blur:</span>
+                    <input type="range" class="range-slider" min="0" max="15" value="0" oninput="applyBgStyle('blur', this.value)">
+                </div>
+            </div>
+
+            <div id="tabKontent" class="tab-content">
+                <span class="section-label" data-i18n="vzkSecIcons">Tezkor Ikonkalar</span>
+                <div class="icon-grid">
+                    <div class="icon-item" onclick="addIcon('fa-phone')"><i class="fas fa-phone"></i></div>
+                    <div class="icon-item" onclick="addIcon('fa-envelope')"><i class="fas fa-envelope"></i></div>
+                    <div class="icon-item" onclick="addIcon('fa-globe')"><i class="fas fa-globe"></i></div>
+                    <div class="icon-item" onclick="addIcon('fa-location-dot')"><i class="fas fa-location-dot"></i></div>
+                    <div class="icon-item" onclick="addIcon('fa-paper-plane')"><i class="fas fa-paper-plane"></i></div>
+                    <div class="icon-item" onclick="addIcon('fa-instagram')"><i class="fab fa-instagram"></i></div>
+                </div>
+
+                <span class="section-label" data-i18n="vzkSecUpload">Rasm yuklash</span>
+                <input type="file" accept="image/*" class="input-dark" onchange="addElementImage(event)">
+
+                <div id="imgPopup" class="floating-settings">
+                    <span class="popup-label">Rang (Ikonkalar uchun):</span>
+                    <input type="color" class="input-dark" style="height:40px; padding:2px;" onchange="applyElStyle('color', this.value)">
+                    <span class="popup-label">Blur:</span>
+                    <input type="range" class="range-slider" min="0" max="10" oninput="applyElStyle('blur', this.value)">
+                    <button class="btn-action" style="background: #e74c3c; color: white;" onclick="deleteElement()">O'chirish</button>
+                </div>
+
+                <span class="section-label" data-i18n="vzkSecText">Matn</span>
+                <input type="text" id="textInput" class="input-dark" placeholder="Matn yozing...">
+                <button class="btn-action" onclick="addText()">+ Matn Qo'shish</button>
+
+                <div id="textPopup" class="floating-settings">
+                    <span class="popup-label">O'lcham:</span>
+                    <input type="range" class="range-slider" min="10" max="120" oninput="applyTextStyle('size', this.value)">
+                    <select class="input-dark" onchange="applyTextStyle('font', this.value)">
+                        <option value="'Orbitron'">Orbitron</option>
+                        <option value="'Great Vibes'">Great Vibes</option>
+                        <option value="Arial">Arial</option>
+                    </select>
+                </div>
+
+                <!-- Buyurtma tugmasi -->
+                <span class="section-label" style="margin-top: 10px;" data-i18n="vzkSecOrder">Buyurtma</span>
+                <button class="btn-order" onclick="openOrderModal()" data-i18n="vzkOrder">🛒 Buyurtma Berish</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ns-footer-root"></div>
+
+    <!-- Buyurtma Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-box">
+            <div class="modal-title" data-i18n="vzkModalTitle">📋 Buyurtma Berish</div>
+            <input type="text" class="modal-input" id="orderFirstName" data-i18n-placeholder="orderFirstName" placeholder="Ismingiz">
+            <input type="text" class="modal-input" id="orderLastName" data-i18n-placeholder="orderLastName" placeholder="Familiyangiz">
+            <input type="tel" class="modal-input" id="orderPhone" data-i18n-placeholder="orderPhone" placeholder="Telefon raqamingiz (+998...)">
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeOrderModal()" data-i18n="vzkModCancel">Bekor qilish</button>
+                <button class="btn-send" onclick="sendOrder()" data-i18n="vzkModSend">📤 Yuborish</button>
+            </div>
+            <div class="modal-status" id="orderStatus"></div>
+        </div>
+    </div>
+
+    <script src="/static/ns-site.js"></script>
+    <script>
+        let currentElement = null;
+        let activeSide = 'front';
+
+        function openOrderModal() {
+            document.getElementById('orderModal').classList.add('active');
+            document.getElementById('orderStatus').textContent = '';
+            document.getElementById('orderFirstName').value = '';
+            document.getElementById('orderLastName').value = '';
+            document.getElementById('orderPhone').value = '';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.remove('active');
+        }
+
+        async function sendOrder() {
+            const firstName = document.getElementById('orderFirstName').value.trim();
+            const lastName = document.getElementById('orderLastName').value.trim();
+            const phone = document.getElementById('orderPhone').value.trim();
+            const status = document.getElementById('orderStatus');
+
+            if (!firstName || !lastName || !phone) {
+                status.style.color = '#e74c3c';
+                status.textContent = "⚠️ Ism, familiya va raqamni to'ldiring!";
+                return;
+            }
+
+            status.style.color = '#aaa';
+            status.textContent = '⏳ Yuborilmoqda...';
+
+            try {
+                const canvas = getActiveCanvas();
+                deselectAll();
+                const imgCanvas = await html2canvas(canvas);
+                const dataUrl = imgCanvas.toDataURL('image/jpeg', 0.82);
+                const side = activeSide === 'front' ? 'Old tomon' : 'Orqa tomon';
+                const res = await fetch('/api/telegram-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName,
+                        lastName,
+                        phone,
+                        page: 'Vizitka konstruktor',
+                        service: 'Vizitka',
+                        message: `Tomon: ${side}`,
+                        photoBase64: dataUrl,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    status.style.color = '#e74c3c';
+                    status.textContent =
+                        (data && data.hint) ||
+                        "❌ Yuborilmadi. telegram.env.json sozlang yoki qayta urinib ko'ring.";
+                    return;
+                }
+                status.style.color = '#1D9E75';
+                status.textContent = '✅ Buyurtma yuborildi!';
+                setTimeout(closeOrderModal, 2000);
+            } catch (err) {
+                status.style.color = '#e74c3c';
+                status.textContent = "❌ Xatolik. Qayta urinib ko'ring.";
+            }
+        }
+
+        // ===================== ASOSIY FUNKSIYALAR =====================
+        function switchTab(id, btn) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function switchSide(side) {
+            activeSide = side;
+            const inner = document.getElementById('cardInner');
+            if(side === 'back') inner.classList.add('is-flipped');
+            else inner.classList.remove('is-flipped');
+            document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(side === 'front' ? 'btnFront' : 'btnBack').classList.add('active');
+            deselectAll();
+        }
+
+        function getActiveCanvas() {
+            return document.getElementById(activeSide === 'front' ? 'visitCard' : 'visitCardBack');
+        }
+
+        function changeBgColor(c) {
+            const canvas = getActiveCanvas();
+            canvas.style.background = c;
+            canvas.querySelector('.canvas-bg').style.display = 'none';
+        }
+
+        function loadBg(e) {
+            const canvas = getActiveCanvas();
+            const bg = canvas.querySelector('.canvas-bg');
+            bg.src = URL.createObjectURL(e.target.files[0]);
+            bg.style.display = 'block';
+            document.getElementById('bgPopup').style.display = 'block';
+        }
+
+        function applyBgStyle(t, v) {
+            const bg = getActiveCanvas().querySelector('.canvas-bg');
+            if(t==='scale') bg.style.transform = `scale(${v/100})`;
+            if(t==='blur') bg.style.filter = `blur(${v}px)`;
+        }
+
+        function addIcon(iconClass) {
+            const div = document.createElement('div');
+            div.className = 'draggable';
+            div.innerHTML = `<i class="fa-solid ${iconClass}" style="font-size:40px; color:#000;"></i>`;
+            addResizePoints(div);
+            setupElement(div);
+        }
+
+        function setupElement(el) {
+            el.style.left = '50px'; el.style.top = '50px';
+            makeDraggable(el);
+            el.onclick = (e) => { e.stopPropagation(); selectElement(el); };
+            getActiveCanvas().appendChild(el);
+        }
+
+        function selectElement(el) {
+            deselectAll();
+            currentElement = el;
+            el.classList.add('active');
+            const isText = el.querySelector('span');
+            document.getElementById(isText ? 'textPopup' : 'imgPopup').style.display = 'block';
+        }
+
+        function applyElStyle(type, val) {
+            if(!currentElement) return;
+            if(type === 'color') {
+                const icon = currentElement.querySelector('i');
+                if(icon) icon.style.color = val;
+            }
+            if(type === 'blur') currentElement.style.filter = `blur(${val}px)`;
+        }
+
+        function downloadVizitka(format) {
+            const canvas = getActiveCanvas();
+            deselectAll();
+            html2canvas(canvas).then(c => {
+                const link = document.createElement('a');
+                link.download = `vizitka_${activeSide}.${format}`;
+                link.href = c.toDataURL(`image/${format}`, 0.9);
+                link.click();
+            });
+        }
+
+        function addElementImage(e) {
+            const div = document.createElement('div');
+            div.className = 'draggable';
+            div.style.width='100px'; div.style.height='100px';
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(e.target.files[0]);
+            img.style.width='100%'; img.style.height='100%';
+            div.appendChild(img);
+            addResizePoints(div);
+            setupElement(div);
+        }
+
+        function addText() {
+            const val = document.getElementById('textInput').value || "Matn";
+            const div = document.createElement('div');
+            div.className = 'draggable';
+            div.innerHTML = `<span style="font-size:24px; color:#000;">${val}</span>`;
+            addResizePoints(div);
+            setupElement(div);
+        }
+
+        function deselectAll() {
+            document.querySelectorAll('.draggable').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.floating-settings').forEach(p => { if(p.id !== 'bgPopup') p.style.display = 'none'; });
+            currentElement = null;
+        }
+
+        function makeDraggable(el) {
+            let p1=0, p2=0, p3=0, p4=0;
+            el.onmousedown = (e) => {
+                if(e.target.className.includes('resizer')) return;
+                p3 = e.clientX; p4 = e.clientY;
+                document.onmousemove = (ev) => {
+                    p1 = p3 - ev.clientX; p2 = p4 - ev.clientY;
+                    p3 = ev.clientX; p4 = ev.clientY;
+                    el.style.top = (el.offsetTop - p2) + "px";
+                    el.style.left = (el.offsetLeft - p1) + "px";
+                };
+                document.onmouseup = () => { document.onmousemove = null; };
+            };
+        }
+
+        function addResizePoints(el) {
+            ['nw','ne','sw','se','n','s','w','e'].forEach(p => {
+                const r = document.createElement('div');
+                r.className = `resizer ${p}`;
+                el.appendChild(r);
+                r.onmousedown = (e) => {
+                    e.stopPropagation();
+                    let startW = el.offsetWidth, startH = el.offsetHeight;
+                    let startX = e.clientX, startY = e.clientY;
+                    document.onmousemove = (ev) => {
+                        if(p.includes('e')) el.style.width = (startW + (ev.clientX - startX)) + 'px';
+                        if(p.includes('s')) el.style.height = (startH + (ev.clientY - startY)) + 'px';
+                    };
+                    document.onmouseup = () => { document.onmousemove = null; };
+                };
+            });
+        }
+
+        function applyTextStyle(t, v) {
+            if(!currentElement) return;
+            const s = currentElement.querySelector('span');
+            if(t==='size') s.style.fontSize = v+'px';
+            if(t==='font') s.style.fontFamily = v;
+        }
+
+        function deleteElement() { if(currentElement) { currentElement.remove(); deselectAll(); } }
+    </script>
+
+    <!-- ===== NS-SITE: SAHIFA TARJIMALARI ===== -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        window.NsRegisterPageTranslations && window.NsRegisterPageTranslations({
+            uz: {
+                tabSize:     "O'lcham",
+                tabContent:  'Kontent',
+                bgSettings:  'Fon Sozlamalari',
+                uploadBg:    'Fon rasm yuklash',
+                quickIcons:  'Tezkor Ikonkalar',
+                uploadImg:   'Rasm yuklash',
+                textSection: 'Matn',
+                textPlaceholder: 'Matn yozing...',
+                addText:     "+ Matn Qo'shish",
+                orderSection:'Buyurtma',
+                orderBtn:    '🛒 Buyurtma Berish',
+                frontSide:   'OLD TOMON',
+                backSide:    'ORQA TOMON',
+                orderTitle:  '📋 Buyurtma Berish',
+                orderFirst:  'Ismingiz',
+                orderLast:   'Familiyangiz',
+                orderPhone:  'Telefon raqamingiz (+998...)',
+                orderCancel: 'Bekor qilish',
+                orderSend:   '📤 Yuborish',
+            },
+            ru: {
+                tabSize:     'Размер',
+                tabContent:  'Контент',
+                bgSettings:  'Настройки Фона',
+                uploadBg:    'Загрузить фоновое изображение',
+                quickIcons:  'Быстрые Иконки',
+                uploadImg:   'Загрузить изображение',
+                textSection: 'Текст',
+                textPlaceholder: 'Введите текст...',
+                addText:     '+ Добавить текст',
+                orderSection:'Заказ',
+                orderBtn:    '🛒 Оформить заказ',
+                frontSide:   'ЛИЦЕВАЯ',
+                backSide:    'ОБРАТНАЯ',
+                orderTitle:  '📋 Оформить Заказ',
+                orderFirst:  'Ваше имя',
+                orderLast:   'Ваша фамилия',
+                orderPhone:  'Телефон (+998...)',
+                orderCancel: 'Отмена',
+                orderSend:   '📤 Отправить',
+            },
+            en: {
+                tabSize:     'Size',
+                tabContent:  'Content',
+                bgSettings:  'Background Settings',
+                uploadBg:    'Upload background image',
+                quickIcons:  'Quick Icons',
+                uploadImg:   'Upload image',
+                textSection: 'Text',
+                textPlaceholder: 'Type text...',
+                addText:     '+ Add Text',
+                orderSection:'Order',
+                orderBtn:    '🛒 Place Order',
+                frontSide:   'FRONT SIDE',
+                backSide:    'BACK SIDE',
+                orderTitle:  '📋 Place Order',
+                orderFirst:  'First name',
+                orderLast:   'Last name',
+                orderPhone:  'Phone (+998...)',
+                orderCancel: 'Cancel',
+                orderSend:   '📤 Send',
+            }
+        });
+    });
+    </script>
+
+</body>
+</html>

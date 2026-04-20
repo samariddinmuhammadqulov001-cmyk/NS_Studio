@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N&S STUDIO | Video Catalog & Editor</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600&family=Great+Vibes&family=Playball&family=Satisfy&family=Sacramento&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        :root { --neon: #00f2ff; --bg: #0d0d11; --panel: #16161d; }
+        body { background-color: var(--bg); color: white; font-family: 'Poppins', sans-serif; }
+
+        /* NAVBAR */
+        .ns-navbar { background: rgba(13, 13, 17, 0.98); border-bottom: 1px solid rgba(0, 242, 255, 0.1); padding: 10px 0; position: sticky; top: 0; z-index: 1050; }
+        .nav-logo-text { font-family: 'Orbitron'; color: var(--neon); font-size: 20px; font-weight: 700; text-decoration: none; }
+        .nav-link-custom { color: #fff; text-decoration: none; margin: 0 15px; font-size: 14px; position: relative; padding: 5px 0; transition: 0.3s; }
+        .nav-link-custom:hover { color: var(--neon); }
+        .nav-link-custom::after { content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0; background-color: var(--neon); box-shadow: 0 0 10px var(--neon); transition: 0.3s; }
+        .nav-link-custom:hover::after { width: 100%; }
+
+        /* KATALOG */
+        .catalog-container { padding: 50px 0; }
+        .invitation-card { 
+            background: var(--panel); border-radius: 20px; overflow: hidden; 
+            cursor: pointer; transition: 0.4s; border: 1px solid #333; height: 100%;
+        }
+        .card-img-holder { position: relative; height: 350px; width: 100%; overflow: hidden; }
+        
+        /* Video va Rasm qatlamlari */
+        .card-img-holder img, .card-img-holder video { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; 
+            transition: opacity 0.5s ease; 
+        }
+        
+        .hover-video { opacity: 0; } /* Video boshida ko'rinmaydi */
+        .invitation-card:hover .main-img { opacity: 0; }
+        .invitation-card:hover .hover-video { opacity: 1; }
+
+        .card-info { padding: 15px; text-align: center; font-family: 'Orbitron'; font-size: 14px; }
+
+        /* EDITOR MODAL (Rasmda ko'rsatilganidek) */
+        .modal-3d { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; }
+        .modal-3d-content { display: flex; height: 100vh; align-items: center; justify-content: space-evenly; padding: 20px; }
+
+        .card-3d-container { perspective: 2000px; width: 400px; height: 560px; }
+        .card-3d-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flipped { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 25px; background-size: cover; }
+        .card-back { transform: rotateY(180deg); background-color: #fff; }
+
+        .text-box { position: absolute; width: 85%; left: 7.5%; cursor: move; text-align: center; }
+        .live-text { display: block; width: 100%; outline: none; }
+
+        /* PANEL */
+        .side-panel { width: 380px; background: #1a1a24; border-radius: 35px; padding: 30px; border: 1px solid #2a2a35; }
+        .panel-label { color: #777; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; display: block; }
+        .flip-btn { background: none; border: 1.5px solid var(--neon); color: var(--neon); padding: 12px; border-radius: 12px; width: 100%; font-family: 'Orbitron'; margin-bottom: 25px; }
+        .input-dark { background: #22222b; border: 1px solid #333; color: white; border-radius: 10px; padding: 12px; margin-bottom: 20px; }
+        .align-group { display: flex; gap: 10px; margin-bottom: 25px; }
+        .align-btn { flex: 1; background: #22222b; border: 1px solid #333; color: white; padding: 15px; border-radius: 12px; }
+        .align-btn.active { background: var(--neon); color: black; }
+        .range-slider { width: 100%; accent-color: var(--neon); margin-bottom: 25px; }
+        .btn-order { background: var(--neon); color: black; border: none; padding: 18px; border-radius: 20px; width: 100%; font-weight: 700; font-family: 'Orbitron'; }
+
+        .close-btn { position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer; background: none; border: none; }
+
+        .ns-footer { background: #09090c; border-top: 1px solid #222; padding: 50px 0 20px; }
+        .footer-title { font-family: 'Orbitron'; color: #fff; margin-bottom: 20px; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+      <div class="logo-container">
+        <a href="/" class="logo-link-neon">
+          <img src="/static/logo.png" class="logo-img" alt="N&S Studio Logo" />
+          <span class="logo-text">N&S STUDIO</span>
+        </a>
+      </div>
+      <div class="nav-links">
+        <a href="/templates/index.html" id="lang-home" data-i18n="navHome">Asosiy</a>
+        <div class="dropdown-custom">
+          <a href="#" class="dropdown-trigger" id="lang-services-nav" data-i18n="navServices">Xizmatlar ▼</a>
+          <div class="dropdown-content">
+            <a href="/templates/service-details.html">Banner</a>
+            <a href="/templates/service-orakal.html">Arakal</a>
+            <a href="/templates/service-taklifnoma.html">Taklifnoma</a>
+            <a href="/templates/service-vizitka.html">Vizitka</a>
+            <a href="/templates/service-logo.html">Logo</a>
+            <a href="/templates/service-bukva.html">Bukva</a>
+          </div>
+        </div>
+        <select
+          id="langSelect"
+          class="bg-dark text-white border-secondary rounded p-1 ms-2"
+          aria-label="Til"
+        >
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
+        <a href="javascript:void(0)" onclick="openRegistration()" class="btn-register ms-3" id="lang-register" data-i18n="navRegister">Ro'yxatdan o'tish</a>
+      </div>
+    </nav>
+
+<div class="container catalog-container">
+    <h2 class="text-center mb-5" style="font-family:'Orbitron';"><span data-i18n="tklCatalogTitle">TAKLIFNOMALAR</span> <span style="color:var(--neon)" data-i18n="tklCatalogStudio">STUDIO</span></h2>
+    <div class="row g-4" id="catalogGrid"></div>
+</div>
+
+<div id="editorModal" class="modal-3d">
+    <button class="close-btn" onclick="closeEditor()">&times;</button>
+    <div class="modal-3d-content">
+        <div class="card-3d-container">
+            <div class="card-3d-inner" id="cardInner">
+                <div class="card-front" id="frontImg">
+                    <div class="text-box" style="top: 40%;" id="boxFront">
+                        <span id="textFront" class="live-text" style="font-family:'Great Vibes'; font-size: 30px; color:white;"></span>
+                    </div>
+                </div>
+                <div class="card-back" id="backImg">
+                    <div class="text-box" style="top: 20%;" id="boxBack">
+                        <span id="textBack" class="live-text" style="font-family:'Poppins'; font-size: 18px; color:#333;">Xabaringiz</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="side-panel">
+            <button class="flip-btn" onclick="toggleFlip()" data-i18n="tklFlipView">🔄 KO'RINISHNI ALMASHTIRISH</button>
+            <span class="panel-label" data-i18n="tklEditText">Matnni tahrirlash</span>
+            <input type="text" id="mainInput" class="form-control input-dark" oninput="updateText(this.value)">
+
+            <span class="panel-label" data-i18n="tklAlign">Tekislash</span>
+            <div class="align-group">
+                <button class="align-btn" onclick="setAlign('left', this)"><i class="fas fa-align-left"></i></button>
+                <button class="align-btn active" onclick="setAlign('center', this)"><i class="fas fa-align-center"></i></button>
+                <button class="align-btn" onclick="setAlign('right', this)"><i class="fas fa-align-right"></i></button>
+            </div>
+
+            <span class="panel-label" data-i18n="tklSizeLbl">Matn o'lchami</span>
+            <input type="range" class="range-slider" min="10" max="80" value="30" oninput="setSize(this.value)">
+
+            <span class="panel-label" data-i18n="tklFont">Shrift</span>
+            <select class="form-select input-dark" onchange="setFont(this.value)">
+                <option value="'Great Vibes'">Great Vibes</option>
+                <option value="'Orbitron'">Orbitron</option>
+                <option value="'Satisfy'">Satisfy</option>
+                <option value="'Poppins'">Simple Text</option>
+            </select>
+            
+            <button class="btn-order" id="orderBtn" data-i18n="tklOrder">BUYURTMA BERISH</button>
+        </div>
+    </div>
+</div>
+<div id="ns-footer-root"></div>
+
+<script src="/static/ns-site.js"></script>
+<script>
+    // Dinamik ma'lumotlar
+    const invitations = [
+        { 
+            id: 1, 
+            title: "Spring Butterfly", 
+            cat: ['/static/taklifnoma_images/1.jpg', '/static/taklifnoma_images/1video.MP4'], // Video yo'li
+            edit: ['/static/taklifnoma_images/1.1.jpg', '#ffffff'] 
+        },
+        { 
+            id: 2, 
+            title: "Classic Romance", 
+            cat: ['/static/taklifnoma_images/2.jpg', '/static/taklifnoma_images/2video.MOV'],
+            edit: ['/static/taklifnoma_images/2.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 3, 
+            title: "Golden Hearts", 
+            cat: ['/static/taklifnoma_images/3.jpg', '/static/taklifnoma_images/3video.MOV'],
+            edit: ['/static/taklifnoma_images/3.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 4, 
+            title: "Velvet Royal", 
+            cat: ['/static/taklifnoma_images/4.jpg', '/static/taklifnoma_images/4vidoe.MOV'],
+            edit: ['/static/taklifnoma_images/4.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 5, 
+            title: "Wooden Silhouette", 
+            cat: ['/static/taklifnoma_images/5.jpg', '/static/taklifnoma_images/5video.MP4'],
+            edit: ['/static/taklifnoma_images/5.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 6, 
+            title: "Floral Pearl", 
+            cat: ['/static/taklifnoma_images/6.jpg', '/static/taklifnoma_images/6video.MOV'],
+            edit: ['/static/taklifnoma_images/6.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 7, 
+            title: "Wooden Scroll", 
+            cat: ['/static/taklifnoma_images/7.jpg', '/static/taklifnoma_images/7video.mp4'],
+            edit: ['/static/taklifnoma_images/7.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 8, 
+            title: "Golden Scroll Box", 
+            cat: ['/static/taklifnoma_images/8.jpg', '/static/taklifnoma_images/8video.mp4'],
+            edit: ['/static/taklifnoma_images/8.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 9, 
+            title: "Midnight Wax Seal", 
+            cat: ['/static/taklifnoma_images/9.jpg', '/static/taklifnoma_images/9video.mp4'],
+            edit: ['/static/taklifnoma_images/9.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 10, 
+            title: "Ivory Gold Box", 
+            cat: ['/static/taklifnoma_images/10.jpg', '/static/taklifnoma_images/10video.MOV'],
+            edit: ['/static/taklifnoma_images/10.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 11, 
+            title: "Emerald Gold Leaf", 
+            cat: ['/static/taklifnoma_images/11.jpg', '/static/taklifnoma_images/11video.mp4'],
+            edit: ['/static/taklifnoma_images/11.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 12, 
+            title: "Ruby Velvet Mirror", 
+            cat: ['/static/taklifnoma_images/12.jpg', '/static/taklifnoma_images/12video.MOV'],
+            edit: ['/static/taklifnoma_images/12.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 13, 
+            title: "Golden Eclipse", 
+            cat: ['/static/taklifnoma_images/13.jpg', '/static/taklifnoma_images/13video.mp4'],
+            edit: ['/static/taklifnoma_images/13.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 14, 
+            title: "Emerald Grace", 
+            cat: ['/static/taklifnoma_images/14.jpg', '/static/taklifnoma_images/14video.mp4'],
+            edit: ['/static/taklifnoma_images/14.1.jpg', '#fffcf0'] 
+        },
+        {
+            id: 15, 
+            title: "Floral Monogram", 
+            cat: ['/static/taklifnoma_images/15.1.jpg', '/static/taklifnoma_images/15video.MOV'],
+            edit: ['/static/taklifnoma_images/15.jpg', '#fffcf0'] 
+        },
+        {
+            id: 16, 
+            title: "Infinity Rings", 
+            cat: ['/static/taklifnoma_images/16.jpg', '/static/taklifnoma_images/16video.MP4'],
+            edit: ['/static/taklifnoma_images/16.jpg', '#fffcf0'] 
+        }
+    ];
+
+    function render() {
+        const grid = document.getElementById('catalogGrid');
+        invitations.forEach(inv => {
+            grid.innerHTML += `
+                <div class="col-md-3">
+                    <div class="invitation-card" onclick="openEditor(${inv.id})">
+                        <div class="card-img-holder">
+                            <img src="${inv.cat[0]}" class="main-img">
+                            <video src="${inv.cat[1]}" class="hover-video" muted loop onmouseover="this.play()" onmouseout="this.pause(); this.currentTime=0;"></video>
+                        </div>
+                        <div class="card-info">${inv.title}</div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function openEditor(id) {
+        const inv = invitations.find(x => x.id === id);
+        document.getElementById('editorModal').style.display = 'block';
+        document.getElementById('frontImg').style.backgroundImage = `url('${inv.edit[0]}')`;
+        document.getElementById('backImg').style.backgroundColor = inv.edit[1];
+    }
+
+    function closeEditor() { document.getElementById('editorModal').style.display = 'none'; }
+    function toggleFlip() { document.getElementById('cardInner').classList.toggle('flipped'); }
+    function updateText(v) { 
+        const isF = document.getElementById('cardInner').classList.contains('flipped');
+        document.getElementById(isF ? 'textBack' : 'textFront').innerText = v; 
+    }
+    function setAlign(a, btn) {
+        const isF = document.getElementById('cardInner').classList.contains('flipped');
+        document.getElementById(isF ? 'boxBack' : 'boxFront').style.textAlign = a;
+        document.querySelectorAll('.align-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+    function setSize(s) {
+        const isF = document.getElementById('cardInner').classList.contains('flipped');
+        document.getElementById(isF ? 'textBack' : 'textFront').style.fontSize = s + 'px';
+    }
+    function setFont(f) {
+        const isF = document.getElementById('cardInner').classList.contains('flipped');
+        document.getElementById(isF ? 'textBack' : 'textFront').style.fontFamily = f;
+    }
+
+    // Drag & Drop
+    document.querySelectorAll('.text-box').forEach(box => {
+        let dragging = false;
+        box.onmousedown = () => dragging = true;
+        document.onmousemove = (e) => {
+            if (!dragging) return;
+            let rect = box.parentElement.getBoundingClientRect();
+            box.style.top = (e.clientY - rect.top - 20) + 'px';
+        };
+        document.onmouseup = () => dragging = false;
+    });
+
+    document.getElementById('orderBtn').onclick = function() { NsOpenOrderModal({ page: 'Taklifnoma muharriri', service: 'Taklifnoma' }); };
+
+    function syncTklBackPlaceholder() {
+        var inp = document.getElementById('mainInput');
+        var back = document.getElementById('textBack');
+        if (!inp || !back || !window.NsGetDict) return;
+        if (!inp.value.trim()) {
+            var d = window.NsGetDict();
+            if (d.tklBackMsg) back.textContent = d.tklBackMsg;
+        }
+    }
+    window.addEventListener('ns:layout-ready', syncTklBackPlaceholder);
+    window.addEventListener('ns:langchange', syncTklBackPlaceholder);
+
+    window.onload = render;
+</script>
+</body>
+</html>

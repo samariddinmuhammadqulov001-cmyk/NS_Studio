@@ -1,0 +1,17 @@
+{
+  "name": "ns-studio-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "N&S Studio poligrafiya sayti",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
